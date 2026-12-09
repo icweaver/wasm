@@ -17,6 +17,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: write  # lets julia-actions/cache delete its old copies
     env:
       # Portable compiled package images, so cached ones stay valid on any runner CPU
       # (as Therapy.jl's own docs workflow does).
@@ -29,24 +32,36 @@ jobs:
         with:
           version: '1.13'
 
-      # Caches the Julia depot (packages, compiled code) between runs.
+      # Caches the Julia depot (packages, compiled code) between runs. The name is this job's
+      # default, written out so keep-cache-fresh.yml can refresh the same cache.
       - uses: julia-actions/cache@v3
+        with:
+          cache-name: julia-cache;workflow=Deploy site;job=build
 
       - name: Install packages
         run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
 
       # Snapshot's export cache: notebooks that haven't changed since an earlier run are
       # restored instead of exported again. Snapshot also keys its entries on the Julia version
-      # and the packages, so the cache is only reused when those match.
-      - uses: actions/cache@v6
+      # and the packages, so only caches made with the same ones are restored. The run id
+      # makes the key new each time, so the latest matching cache is restored.
+      - id: export-cache
+        uses: actions/cache/restore@v6
         with:
           path: .snapshot-cache
-          key: snapshot-${{ runner.os }}-jl${{ steps.julia.outputs.julia-version }}-${{ hashFiles('Manifest.toml') }}-${{ hashFiles('notebooks/**') }}
-          restore-keys: |
-            snapshot-${{ runner.os }}-jl${{ steps.julia.outputs.julia-version }}-${{ hashFiles('Manifest.toml') }}-
+          key: snapshot-${{ runner.os }}-jl${{ steps.julia.outputs.julia-version }}-${{ hashFiles('Manifest.toml') }}-${{ github.run_id }}
+          restore-keys: snapshot-${{ runner.os }}-jl${{ steps.julia.outputs.julia-version }}-${{ hashFiles('Manifest.toml') }}-
 
       - name: Export notebooks
         run: julia --project=. export_notebooks.jl
+
+      # Saved right after the export, so a later failure (e.g. in the site build) doesn't lose
+      # it, and named after its contents, so it's only saved when an export changed.
+      - if: ${{ !cancelled() && steps.export-cache.outputs.cache-matched-key != format('snapshot-{0}-jl{1}-{2}-{3}', runner.os, steps.julia.outputs.julia-version, hashFiles('Manifest.toml'), hashFiles('.snapshot-cache/**')) }}
+        uses: actions/cache/save@v6
+        with:
+          path: .snapshot-cache
+          key: snapshot-${{ runner.os }}-jl${{ steps.julia.outputs.julia-version }}-${{ hashFiles('Manifest.toml') }}-${{ hashFiles('.snapshot-cache/**') }}
 
       # GitHub Pages serves a project site under /<repo>/, so links need that prefix.
       - name: Build site

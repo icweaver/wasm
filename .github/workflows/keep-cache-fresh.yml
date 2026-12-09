@@ -1,0 +1,38 @@
+name: Keep caches fresh
+
+# GitHub deletes caches that haven't been used for 7 days. Using deploy.yml's caches every few
+# days means a quiet week doesn't cost a full package install and notebook re-export on the
+# next deploy. (As learn-JuliaAstro's KeepCacheFresh.yml does.)
+on:
+  schedule:
+    - cron: "5 4 */4 * *"  # 04:05 UTC every 4 days
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write  # lets julia-actions/cache delete its old copies
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7  # for hashFiles('Manifest.toml') below
+
+      # Same Julia version as deploy.yml, which the export cache's key includes.
+      - id: julia
+        uses: julia-actions/setup-julia@v3
+        with:
+          version: '1.13'
+
+      # Restores deploy.yml's package cache (same cache-name), then saves it again under a new
+      # key and deletes the old copy, as it does after every run.
+      - uses: julia-actions/cache@v3
+        with:
+          cache-name: julia-cache;workflow=Deploy site;job=build
+
+      # Restoring counts as a use, which is all the export cache needs.
+      - uses: actions/cache/restore@v6
+        with:
+          path: .snapshot-cache
+          key: snapshot-${{ runner.os }}-jl${{ steps.julia.outputs.julia-version }}-${{ hashFiles('Manifest.toml') }}-${{ github.run_id }}
+          restore-keys: snapshot-${{ runner.os }}-jl${{ steps.julia.outputs.julia-version }}-${{ hashFiles('Manifest.toml') }}-
