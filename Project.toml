@@ -1,0 +1,5 @@
+[deps]
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+Snapshot = "1e64ef43-5f79-4f6b-8e97-159df4e27032"
+Therapy = "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+URIs = "5c2747f8-b7ea-4ff2-ba2e-563bfd36b1d4"

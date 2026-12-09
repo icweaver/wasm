@@ -1,6 +1,13 @@
 ### A Pluto.jl notebook ###
 # v1.1.0
 
+#> [frontmatter]
+#> tags = ["plots"]
+#> title = "Example plots"
+#> description = "Some sample plots with WasmMakie.jl."
+#> date = "2026-12-09"
+#> image = "/assets/example.png"
+
 using Markdown
 using InteractiveUtils
 
@@ -16,27 +23,19 @@ macro bind(def, element)
     #! format: on
 end
 
-# ╔═╡ 58c26f8c-f3ac-11f1-965c-478a1d60f9f9
+# ╔═╡ 01181366-f3b3-11f1-9f46-11495d8f24c0
 using PlutoUI, WasmMakie
 
-# ╔═╡ 2c083e33-e6d3-4a3b-a420-6822537ab385
+# ╔═╡ 30c72e1c-36ae-455b-8619-87268801b34d
 md"""
-# A plot
+# Example
 """
 
-# ╔═╡ 7bc1fe50-2c14-445b-a624-2c726f61cd29
+# ╔═╡ 283f2595-71cd-4a92-abb1-49d046fb7358
 @bind x Slider(1:10; show_value = true)
 
-# ╔═╡ cbd3700e-b509-44a6-ba03-16ce8b09553c
+# ╔═╡ da7dd9d8-eb7c-4a9e-9a7b-c55b8ed92b2b
 lines(cumsum(1:x); axis = (; limits = (1, 11, 0, 60)))
-
-# ╔═╡ 2c862ee8-7a1d-4e88-8862-43d4ef3c8d33
-md"""
-# Packages 📦
-"""
-
-# ╔═╡ 23878d33-275c-4c4b-955a-42b31c871077
-TableOfContents()
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -380,11 +379,9 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 """
 
 # ╔═╡ Cell order:
-# ╟─2c083e33-e6d3-4a3b-a420-6822537ab385
-# ╟─7bc1fe50-2c14-445b-a624-2c726f61cd29
-# ╠═cbd3700e-b509-44a6-ba03-16ce8b09553c
-# ╟─2c862ee8-7a1d-4e88-8862-43d4ef3c8d33
-# ╠═23878d33-275c-4c4b-955a-42b31c871077
-# ╠═58c26f8c-f3ac-11f1-965c-478a1d60f9f9
+# ╟─30c72e1c-36ae-455b-8619-87268801b34d
+# ╟─283f2595-71cd-4a92-abb1-49d046fb7358
+# ╠═da7dd9d8-eb7c-4a9e-9a7b-c55b8ed92b2b
+# ╠═01181366-f3b3-11f1-9f46-11495d8f24c0
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
