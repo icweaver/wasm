@@ -29,7 +29,7 @@ using PlutoUI
 x
 
 # ╔═╡ 5dcd9da3-e136-4d6d-9557-c470f3df8e95
-y
+fill("whoa", y)
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
