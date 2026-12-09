@@ -1,0 +1,3958 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="fun-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('snap-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.6.2/themes.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"></script>
+<title>wasm</title>
+<style>
+:root{--pl-muted:color-mix(in oklab,var(--color-base-content) 60%,transparent)}
+body{font-family:var(--system-ui-font-stack,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);max-width:768px;margin:0 auto;padding:2rem 1rem;line-height:1.65;color:var(--color-base-content);background:var(--color-base-100)}
+
+pluto-output{display:block;overflow-x:auto;overflow-y:visible}
+.cell{margin:1.1rem 0}
+.wasmmakie-island,.snap-reactive canvas{max-width:100%;height:auto}
+input[type=range]{accent-color:var(--color-primary);width:15rem;vertical-align:middle}
+select,input[type=number]{accent-color:var(--color-primary)}
+bond{display:inline-block}
+a{color:var(--color-primary)}
+
+:where(pluto-output[data-mime="text/html"]) :where(button,input:not([type]),input[type="button"],input[type="submit"],input[type="reset"],input[type="text"],input[type="number"],input[type="email"],input[type="search"],input[type="url"],input[type="password"],select,textarea):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)){
+  box-sizing:border-box;font:inherit;color:var(--color-base-content);background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:var(--radius-field,.5rem)
+}
+:where(pluto-output[data-mime="text/html"]) :where(button,input[type="button"],input[type="submit"],input[type="reset"]):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)){
+  display:inline-flex;align-items:center;justify-content:center;min-height:2.5rem;padding:.55rem .9rem;font-weight:600;line-height:1.2;cursor:pointer;background:var(--color-primary);color:var(--color-primary-content);border-color:var(--color-primary)
+}
+:where(pluto-output[data-mime="text/html"]) :where(input:not([type]),input[type="text"],input[type="number"],input[type="email"],input[type="search"],input[type="url"],input[type="password"],select,textarea):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)){min-height:2.5rem;padding:.45rem .65rem}
+:where(pluto-output[data-mime="text/html"]) :where(input[type="checkbox"],input[type="radio"]):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)){accent-color:var(--color-primary)}
+:where(pluto-output[data-mime="text/html"]) :where(button,input[type="button"],input[type="submit"],input[type="reset"]):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)):hover:not(:disabled){background:color-mix(in oklab,var(--color-primary) 92%,var(--color-base-content));border-color:color-mix(in oklab,var(--color-primary) 92%,var(--color-base-content))}
+:where(pluto-output[data-mime="text/html"]) :where(button,input,select,textarea):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)):focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+:where(pluto-output[data-mime="text/html"]) :where(button,input,select,textarea):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)):disabled{opacity:.5;cursor:not-allowed}
+
+.snap-theme-picker{position:fixed;top:.75rem;left:.75rem;z-index:50;display:flex;align-items:center;gap:.4rem;background:var(--color-base-200);color:var(--color-base-content);border:1px solid var(--color-base-300);border-radius:.6rem;padding:.35rem .55rem;box-shadow:0 1px 4px rgba(0,0,0,.14);font-size:.8rem;line-height:1}
+.snap-theme-picker select{background:var(--color-base-100);color:var(--color-base-content);border:1px solid var(--color-base-300);border-radius:.4rem;padding:.25rem .45rem;font-size:.8rem;font-family:inherit;cursor:pointer}
+
+.pl-cell{margin:1.25rem 0}
+.pl-code{background:var(--color-base-200);border-radius:.4rem;padding:.5rem .75rem;overflow-x:auto;max-width:100%;font-size:.8em;line-height:1.5;margin:.4rem 0 0}
+.pl-code code{background:none;padding:0;font-size:1em;white-space:pre;font-family:var(--julia-mono-font-stack,ui-monospace,Menlo,monospace)}
+
+pre,table,bond,.markdown,img{max-width:100%}
+.slider_group_inner,.slider_group,.on_small_show,.on_big_show{flex-wrap:wrap !important;max-width:100% !important}
+
+.sidebar-left,.sidebar-right,.sidebar-bottom,.slider_group.aside,.plutoui-sidebar,.plutoui-sidebar.aside{position:static !important;left:auto !important;right:auto !important;top:auto !important;width:auto !important;max-width:100% !important;transform:none !important;box-shadow:none !important}
+
+.plutoui-aside-wrapper{position:static !important;right:auto !important;left:auto !important;width:auto !important}
+.plutoui-aside-wrapper>div{width:auto !important;max-width:100% !important}
+
+.snap-cells,main{overflow-x:auto}
+
+.tok-keyword,.tok-controlKeyword,.tok-definitionKeyword,.tok-moduleKeyword,.tok-operatorKeyword{color:var(--snapshot-syntax-keyword)}
+.tok-comment,.tok-lineComment,.tok-blockComment{color:var(--pl-muted);font-style:italic}
+.tok-string,.tok-character,.tok-special{color:var(--snapshot-syntax-string)}
+.tok-number,.tok-integer,.tok-float,.tok-bool,.tok-atom,.tok-constant{color:var(--snapshot-syntax-number)}
+.tok-typeName{color:var(--snapshot-syntax-type)}
+.tok-macroName{color:var(--snapshot-syntax-macro)}
+.tok-function,.tok-definition{color:var(--snapshot-syntax-function)}
+.tok-operator,.tok-arithmeticOperator,.tok-compareOperator,.tok-logicOperator,.tok-derefOperator,.tok-typeOperator{color:var(--color-base-content);opacity:.8}
+
+:scope[data-has-toc="1"]{container-type:inline-size;container-name:snap-notebook}
+.snap-toc-layout{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
+.snap-toc-layout>.snap-cells{min-width:0}
+.plutoui-toc.toc-embedded.aside{
+  position:static !important;
+  top:auto !important;
+  right:auto !important;
+  left:auto !important;
+  width:100% !important;
+  max-height:none;
+  z-index:1;
+  transform:none !important;
+  transition:none !important;
+  box-shadow:none !important;
+  background:color-mix(in oklab,var(--color-base-200) 65%,transparent);
+  border:1px solid var(--color-base-300);
+  border-radius:.75rem;
+  padding:.65rem .85rem;
+  overflow:visible
+}
+.plutoui-toc.toc-embedded.aside.smallscreen:not(.hide){box-shadow:none !important}
+.plutoui-toc.toc-embedded.aside.hide{
+  transform:none !important;
+  color:var(--pluto-output-color) !important;
+  padding:.5rem .85rem
+}
+.plutoui-toc.toc-embedded.aside header{
+  position:static;
+  background:transparent;
+  font-size:.75rem;
+  font-weight:600;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:color-mix(in oklab,var(--color-base-content) 60%,transparent);
+  padding:0;
+  margin:0 0 .5rem 0;
+  gap:.45rem
+}
+.plutoui-toc.toc-embedded.aside.hide header{margin:0}
+.plutoui-toc.toc-embedded.aside .toc-toggle{
+  padding:.25rem;
+  margin:0;
+  border-radius:.35rem;
+  color:inherit;
+  opacity:.72
+}
+.plutoui-toc.toc-embedded.aside .toc-toggle:hover{
+  opacity:1;
+  background:color-mix(in oklab,var(--color-base-content) 8%,transparent)
+}
+.plutoui-toc.toc-embedded.aside section{
+  display:flex;
+  flex-direction:column;
+  gap:.125rem;
+  border-left:1px solid var(--color-base-300);
+  padding:0;
+  margin:0
+}
+.plutoui-toc.toc-embedded.aside section .toc-row{
+  white-space:normal !important;
+  overflow:visible !important;
+  text-overflow:clip !important;
+  padding:0 !important;
+  margin:0 0 0 -1px !important;
+  border-radius:0 !important;
+  border-left:2px solid transparent !important;
+  background:transparent !important;
+  transition:color .14s ease,border-color .14s ease
+}
+.plutoui-toc.toc-embedded.aside section .toc-row.H1{margin-top:.3rem !important}
+.plutoui-toc.toc-embedded.aside section .toc-row.H1:first-child{margin-top:0 !important}
+.plutoui-toc.toc-embedded.aside section a{
+  display:block;
+  padding:.26rem 0 .26rem .85rem !important;
+  font-size:.8125rem;
+  font-weight:500 !important;
+  line-height:1.4;
+  color:color-mix(in oklab,var(--color-base-content) 56%,transparent);
+  overflow-wrap:break-word;
+  text-decoration:none;
+  background:transparent !important
+}
+.plutoui-toc.toc-embedded.aside section a:hover{
+  color:var(--color-base-content) !important;
+  font-weight:500 !important;
+  background:transparent !important
+}
+.plutoui-toc.toc-embedded.aside section .toc-row.in-view{
+  background:transparent !important;
+  border-left-color:var(--color-primary) !important
+}
+.plutoui-toc.toc-embedded.aside section .toc-row.in-view a{
+  color:var(--color-primary) !important;
+  font-weight:500 !important
+}
+.plutoui-toc.toc-embedded.indent section .after-H2 a,
+.plutoui-toc.toc-embedded.indent section .after-H3 a{padding-left:.85rem !important}
+.plutoui-toc.toc-embedded.indent section a.H1{padding-left:.85rem !important;line-height:1.4}
+.plutoui-toc.toc-embedded.indent section a.H2{padding-left:1.3rem !important}
+.plutoui-toc.toc-embedded.indent section a.H3{padding-left:1.75rem !important}
+@container snap-notebook (min-width: 46rem){
+  .snap-toc-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 12.75rem;
+    gap:1.5rem;
+    align-items:start
+  }
+  .snap-toc-layout>.snap-cells{grid-column:1;grid-row:1}
+  .snap-toc-layout>.plutoui-toc.toc-embedded.aside{
+    grid-column:2;
+    grid-row:1;
+    position:sticky !important;
+    top:var(--snapshot-toc-top,5.25rem) !important;
+    max-height:var(--snapshot-toc-max-height,calc(100vh - 6.75rem));
+    overflow-y:auto;
+    background:transparent;
+    border:none;
+    border-radius:0;
+    padding:.1rem 0 .5rem 0
+  }
+  .snap-toc-layout>.plutoui-toc.toc-embedded.aside.hide{
+    padding:.1rem 0 .25rem 0
+  }
+}
+
+:scope:is([data-theme="fun-dark"],[data-theme="classic-dark"],[data-theme="dark"],[data-theme="synthwave"],[data-theme="halloween"],[data-theme="forest"],[data-theme="aqua"],[data-theme="black"],[data-theme="luxury"],[data-theme="dracula"],[data-theme="business"],[data-theme="night"],[data-theme="coffee"],[data-theme="dim"],[data-theme="sunset"],[data-theme="abyss"]) .plutoui-toc .toc-toggle::before{filter:invert(1) opacity(.78)}
+.pl-plain{
+  font-family:var(--julia-mono-font-stack,ui-monospace,Menlo,monospace);
+  font-size:.82rem;
+  line-height:1.45;
+  overflow-x:auto;
+  margin:0;
+  padding:.5rem .75rem;
+  border-radius:.4rem;
+  background:color-mix(in oklab,var(--color-base-200) 75%,transparent)
+}
+
+
+
+
+:root[data-theme="fun-light"],
+[data-theme="fun-light"] {
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f7f7fa;
+  --color-base-300: #e5e4ed;
+  --color-base-content: #28293b;
+  --color-primary: #747bd8;
+  --color-primary-content: #ffffff;
+  --color-secondary: #73bd88;
+  --color-secondary-content: #172a1e;
+  --color-accent: #d9a947;
+  --color-accent-content: #2b220e;
+  --color-neutral: #35364a;
+  --color-neutral-content: #ffffff;
+  --color-info: #8ba9df;
+  --color-info-content: #14213a;
+  --color-success: #73bd88;
+  --color-success-content: #172a1e;
+  --color-warning: #e2c66f;
+  --color-warning-content: #32270d;
+  --color-error: #d77970;
+  --color-error-content: #331713;
+  --radius-selector: 1rem;
+  --radius-field: .65rem;
+  --radius-box: 1.5rem;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+:root[data-theme="fun-dark"],
+[data-theme="fun-dark"] {
+  color-scheme: dark;
+  --color-base-100: #20212b;
+  --color-base-200: #181922;
+  --color-base-300: #30313f;
+  --color-base-content: #eeedf5;
+  --color-primary: #989df2;
+  --color-primary-content: #171821;
+  --color-secondary: #78c795;
+  --color-secondary-content: #12241a;
+  --color-accent: #d6b960;
+  --color-accent-content: #29220f;
+  --color-neutral: #3a3b4c;
+  --color-neutral-content: #f4f3fb;
+  --color-info: #86a8e5;
+  --color-info-content: #101827;
+  --color-success: #78c795;
+  --color-success-content: #102219;
+  --color-warning: #dcc26d;
+  --color-warning-content: #29220f;
+  --color-error: #dc8178;
+  --color-error-content: #2b1310;
+  --radius-selector: 1rem;
+  --radius-field: .65rem;
+  --radius-box: 1.5rem;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+
+:root[data-theme="classic-light"],
+[data-theme="classic-light"] {
+  color-scheme: light;
+  --color-base-100: #ffffff;              
+  --color-base-200: hsl(46 90% 98%);      
+  --color-base-300: #d9d9d9;              
+  --color-base-content: hsl(0 0% 25%);    
+  --color-primary: #284ebd;               
+  --color-primary-content: #ffffff;       
+  --color-secondary: #6432b3;             
+  --color-secondary-content: #ffffff;
+  --color-accent: #177377;                
+  --color-accent-content: #ffffff;
+  --color-neutral: #2a2a2b;               
+  --color-neutral-content: #ffffff;
+  --color-info: #94b6e2;                  
+  --color-info-content: #16324e;
+  --color-success: #9ec889;               
+  --color-success-content: #1e3a1a;
+  --color-warning: #cfc78a;               
+  --color-warning-content: #443e15;
+  --color-error: #ac4234;                 
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+
+:root[data-theme="classic-dark"],
+[data-theme="classic-dark"] {
+  color-scheme: dark;
+  --color-base-100: hsl(0 0% 12%);        
+  --color-base-200: hsl(222 16% 19%);     
+  --color-base-300: #414141;              
+  --color-base-content: hsl(0 0% 77%);    
+  --color-primary: #2893bd;               
+  --color-primary-content: #000000;       
+  --color-secondary: #c087dd;             
+  --color-secondary-content: #1a0a24;
+  --color-accent: #00ab85;                
+  --color-accent-content: #00190f;
+  --color-neutral: #2c2c2c;               
+  --color-neutral-content: #c7c7c7;
+  --color-info: #5c8ccd;                  
+  --color-info-content: #000000;
+  --color-success: #83bf8a;               
+  --color-success-content: #000000;
+  --color-warning: #ddd464;               
+  --color-warning-content: #000000;
+  --color-error: #ff7562;                 
+  --color-error-content: #000000;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+
+:root {
+  --a-underline: color-mix(in oklab, var(--color-primary) 45%, transparent);
+  --admonition-title-color: var(--color-primary-content);
+  --ansi-black: var(--color-base-content);
+  --ansi-blue: var(--color-info, #3b82f6);
+  --ansi-bright-black: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  --ansi-bright-blue: var(--color-info, #60a5fa);
+  --ansi-bright-cyan: var(--color-accent, #22d3ee);
+  --ansi-bright-green: var(--color-success, #22c55e);
+  --ansi-bright-magenta: var(--color-secondary, #a855f7);
+  --ansi-bright-red: var(--color-error, #ef4444);
+  --ansi-bright-white: var(--color-base-content);
+  --ansi-bright-yellow: var(--color-warning, #eab308);
+  --ansi-cyan: var(--color-accent, #0891b2);
+  --ansi-green: var(--color-success, #16a34a);
+  --ansi-magenta: var(--color-secondary, #7c3aed);
+  --ansi-red: var(--color-error, #dc2626);
+  --ansi-white: color-mix(in oklab, var(--color-base-content) 35%, var(--color-base-100));
+  --ansi-yellow: var(--color-warning, #d97706);
+  --before-content: "";
+  --bg: var(--color-base-100);
+  --black: var(--color-base-content);
+  --blockquote-bg: var(--color-base-200);
+  --blockquote-color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  --br: 0.4rem;
+  --cm-color-builtin: var(--snapshot-syntax-type);
+  --cm-color-clickable-underline: var(--color-primary);
+  --cm-color-comment: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  --cm-color-editor-text: var(--color-base-content);
+  --cm-color-keyword: var(--snapshot-syntax-keyword);
+  --cm-color-line-numbers: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  --cm-color-literal: var(--snapshot-syntax-number);
+  --cm-color-macro: var(--snapshot-syntax-macro);
+  --cm-color-string: var(--snapshot-syntax-string);
+  --cm-color-symbol: var(--snapshot-syntax-number);
+  --cm-color-type: var(--snapshot-syntax-type);
+  --cm-color-variable: var(--color-base-content);
+  --cm-highlighted: color-mix(in oklab, var(--color-primary) 15%, transparent);
+  --cm-var-color: var(--color-base-content);
+  --code-background: var(--color-base-200);
+  --code-section-bg-color: var(--color-base-200);
+  --crop: 0;
+  --cursor-color: var(--color-base-content);
+  --docs-binding-bg: color-mix(in oklab, var(--color-base-content) 4%, transparent);
+  --footnote-border-color: var(--color-base-300);
+  --gray: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  --gray1: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+  --icon-filter: none;
+  --image-filters: none;
+  --inter-ui-font-stack: var(--system-ui-font-stack);
+  --jl-danger-accent-color: var(--color-error, #dc2626);
+  --jl-danger-color: color-mix(in oklab, var(--color-error, #dc2626) 14%, var(--color-base-100));
+  --jl-debug-accent-color: var(--color-secondary, #7c3aed);
+  --jl-debug-color: color-mix(in oklab, var(--color-secondary, #7c3aed) 14%, var(--color-base-100));
+  --jl-info-acccolor: color-mix(in oklab, var(--color-info, #3b82f6) 14%, var(--color-base-100));
+  --jl-info-accent-color: var(--color-info, #3b82f6);
+  --jl-info-color: color-mix(in oklab, var(--color-info, #3b82f6) 14%, var(--color-base-100));
+  --jl-message-accent-color: var(--color-success, #16a34a);
+  --jl-message-color: color-mix(in oklab, var(--color-success, #16a34a) 16%, var(--color-base-100));
+  --jl-warn-accent-color: var(--color-warning, #d97706);
+  --jl-warn-color: color-mix(in oklab, var(--color-warning, #d97706) 16%, var(--color-base-100));
+  --jlerror-a-bg-color: color-mix(in oklab, var(--color-warning, #d97706) 14%, var(--color-base-100));
+  --jlerror-a-border-left-color: var(--color-error, #dc2626);
+  --jlerror-header-color: var(--color-error, #dc2626);
+  --jlerror-mark-bg-color: var(--color-base-200);
+  --jlerror-mark-color: var(--color-base-content);
+  --julia-mono-font-stack: "JuliaMono", ui-monospace, "SF Mono", Menlo, monospace;
+  --kbd-border-color: var(--color-base-300);
+  --main-bg-color: var(--color-base-100);
+  --pkg-terminal-border-color: var(--color-base-300);
+  --pluto-cell-spacing: 12px;
+  --pluto-logs-debug-color: color-mix(in oklab, var(--color-secondary, #7c3aed) 14%, var(--color-base-100));
+  --pluto-logs-key-color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  --pluto-output-bg-color: var(--color-base-100);
+  --pluto-output-color: var(--color-base-content);
+  --pluto-output-h-color: var(--color-base-content);
+  --pluto-schema-types-border-color: var(--color-base-300);
+  --pluto-schema-types-color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  --pluto-tree-color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  --roboto-mono-font-stack: "Roboto Mono", ui-monospace, Menlo, monospace;
+  --rule-color: var(--color-base-300);
+  --sidebar-li-active-bg: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  --snapshot-syntax-function: #2563eb;
+  --snapshot-syntax-keyword: #8b5cf6;
+  --snapshot-syntax-macro: #db2777;
+  --snapshot-syntax-number: #d97706;
+  --snapshot-syntax-string: #16a34a;
+  --snapshot-syntax-type: #0891b2;
+  --system-fonts-mono: var(--julia-mono-font-stack);
+  --system-ui-font-stack: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --table-bg-hover-color: var(--color-base-200);
+  --table-border-color: var(--color-base-300);
+  --white: var(--color-base-100);
+}
+
+
+
+pluto-output {
+    font-family: "Alegreya Sans", "Trebuchet MS", sans-serif;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--pluto-output-color);
+}
+
+pluto-output h1,
+pluto-output h2,
+pluto-output h3,
+pluto-output h4,
+pluto-output h5,
+pluto-output h6 {
+    font-family: "Vollkorn", Palatino, Georgia, serif;
+    font-feature-settings: "lnum", "pnum";
+    font-weight: 600;
+    color: var(--pluto-output-h-color);
+    margin-block-start: 1rem;
+    margin-block-end: 0rem;
+    line-height: 1.25em;
+}
+
+pluto-output h1,
+pluto-output h2 {
+    font-weight: 700;
+    margin-block-start: 2rem;
+}
+
+pluto-output h1:first-child,
+pluto-output h2:first-child {
+    margin-block-start: calc(2rem - var(--pluto-cell-spacing));
+}
+
+pluto-output h1 {
+    font-size: 2.2rem;
+    border-bottom: 3px solid var(--rule-color);
+    margin-bottom: 0.5rem;
+}
+
+pluto-output h2 {
+    font-size: 1.8rem;
+    border-bottom: 2px dotted var(--rule-color);
+    margin-bottom: 0.5rem;
+}
+
+pluto-output h1:empty,
+pluto-output h2:empty {
+    border-bottom: none;
+}
+
+pluto-output h3 {
+    font-size: 1.6rem;
+    
+}
+
+pluto-output h4 {
+    font-size: 1.4rem;
+}
+
+pluto-output h5 {
+    font-size: 1.2rem;
+}
+
+pluto-output h6 {
+    font-size: 1rem;
+}
+
+pluto-output h3:first-child,
+pluto-output h4:first-child,
+pluto-output h5:first-child,
+pluto-output h6:first-child {
+    margin-block-start: 0px;
+}
+
+pluto-output br,
+pluto-output p {
+    margin-block-start: 0px;
+    margin-block-end: var(--pluto-cell-spacing);
+    word-spacing: 0.053em;
+    line-height: 1.6em;
+}
+
+
+pluto-output br {
+    margin-block-end: 0;
+}
+
+pluto-output p:first-child {
+    margin-block-start: 0px;
+}
+
+
+b,
+strong {
+    font-weight: bolder;
+}
+
+
+pluto-output li p + ul,
+pluto-output li p + ol {
+    margin-block-start: calc(var(--pluto-cell-spacing) * -1);
+}
+pluto-output p:last-child {
+    margin-block-end: 0px;
+}
+
+pluto-output img,
+pluto-output video {
+    max-width: 100%;
+}
+
+a {
+    color: var(--black);
+    
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--a-underline);
+    
+}
+a:hover {
+    text-decoration-color: var(--black);
+}
+
+.cm-cursor {
+    border-left: 1.2px solid var(--cursor-color) !important;
+}
+
+pluto-output code {
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.9em; 
+    font-variant-ligatures: none;
+}
+
+pluto-output code .cm-editor .cm-line {
+    font-family: var(--julia-mono-font-stack);
+}
+
+pluto-output pre > code {
+    font-size: inherit;
+}
+
+pluto-output.rich_output code {
+    padding: 0.18em;
+    border-radius: 8px;
+    background-color: var(--pluto-output-bg-color);
+}
+pluto-output.rich_output pre > code {
+    padding: 0px;
+    background-color: transparent;
+    border-radius: 0;
+}
+
+pluto-log-dot pre,
+pluto-output pre {
+    display: inline-block;
+    margin: 0px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    tab-size: 4;
+    -moz-tab-size: 4; 
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.8rem;
+    font-variant-ligatures: none;
+}
+
+pluto-display pre {
+    white-space: pre;
+    word-break: normal;
+}
+
+pluto-output hr {
+    border: none;
+    border-top: 3px solid var(--rule-color);
+    margin-left: 0;
+    margin-right: 0;
+}
+
+pluto-output blockquote {
+    margin-left: 1rem;
+    margin-right: 1rem;
+}
+
+pluto-output.rich_output pre:not(.no-block),
+pluto-output blockquote {
+    margin-block-start: 0px;
+    margin-block-end: var(--pluto-cell-spacing);
+    display: block;
+    padding: 15px;
+    border-radius: 15px;
+    background-color: var(--blockquote-bg);
+    color: var(--blockquote-color);
+}
+pluto-output.rich_output pre:not(.no-block):last-child,
+pluto-output blockquote:last-child {
+    margin-block-end: 0px;
+}
+
+pluto-output div.admonition {
+    border-radius: 8px;
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+}
+pluto-output div.admonition .admonition-title {
+    font-family: "Vollkorn", Palatino, sans-serif;
+    font-feature-settings: "lnum", "pnum";
+    color: var(--admonition-title-color);
+    font-weight: 600;
+    margin-block-end: 0px;
+    padding-left: 0.3em;
+    font-size: 1.3em;
+}
+pluto-output div.admonition .admonition-title ~ * {
+    margin-block-end: 0.5em;
+    margin-block-start: 0.5em;
+    transition: filter linear 0.1s;
+}
+
+pluto-output div.admonition {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    background: var(--jl-message-color);
+    border: 5px solid var(--jl-message-accent-color);
+}
+pluto-output div.admonition .admonition-title {
+    background: var(--jl-message-accent-color);
+    margin: -1px; 
+    margin-left: -0.55rem;
+    margin-right: -0.55rem;
+}
+pluto-output div.admonition.note,
+pluto-output div.admonition.info,
+pluto-output div.admonition.hint {
+    background: var(--jl-info-color);
+    border: 5px solid var(--jl-info-accent-color);
+}
+pluto-output div.admonition.note > .admonition-title,
+pluto-output div.admonition.info > .admonition-title,
+pluto-output div.admonition.hint > .admonition-title {
+    background: var(--jl-info-accent-color);
+}
+pluto-output div.admonition.warning,
+pluto-output div.admonition.alert-danger {
+    background: var(--jl-warn-color);
+    border: 5px solid var(--jl-warn-accent-color);
+}
+pluto-output div.admonition.warning > .admonition-title,
+pluto-output div.admonition.alert-danger > .admonition-title {
+    background: var(--jl-warn-accent-color);
+}
+pluto-output div.admonition.danger {
+    background: var(--jl-danger-color);
+    border: 5px solid var(--jl-danger-accent-color);
+}
+pluto-output div.admonition.danger > .admonition-title {
+    background: var(--jl-danger-accent-color);
+}
+
+pluto-output div.admonition.hint > .admonition-title ~ * {
+    filter: blur(0.25em);
+}
+pluto-output div.admonition.hint:hover > .admonition-title ~ *,
+pluto-output div.admonition.hint:focus-within > .admonition-title ~ * {
+    filter: blur(0em);
+}
+
+pluto-output div.footnote {
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+}
+
+pluto-output div.footnote p.footnote-title::before {
+    content: "[";
+}
+pluto-output div.footnote p.footnote-title::after {
+    content: "]: ";
+}
+pluto-output a.footnote,
+pluto-output div.footnote p.footnote-title {
+    font-family: var(--roboto-mono-font-stack);
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-block-end: 0px;
+    letter-spacing: -0.05em;
+    
+}
+
+pluto-output div.footnote p.footnote-title ~ * {
+    margin-left: 0.1em;
+    padding-left: 0.4em;
+    border-left: 5px solid var(--footnote-border-color);
+    padding-bottom: var(--pluto-cell-spacing);
+    margin-block-end: 0px;
+}
+pluto-output div.footnote p:last-child {
+    padding-bottom: 0px;
+}
+
+pluto-output.scroll_y {
+    max-height: 80vh;
+    max-height: 502px;
+    overflow: auto;
+}
+
+pluto-output table {
+    border-collapse: collapse;
+    border: 2px solid var(--table-border-color);
+    border-left: none;
+    border-right: none;
+    margin: 0 auto;
+    margin-block-start: var(--pluto-cell-spacing);
+    margin-block-end: var(--pluto-cell-spacing);
+}
+
+pluto-output table > thead {
+    border-bottom: 1px solid var(--table-border-color);
+}
+
+pluto-output table > tbody td {
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.75rem;
+    font-variant-ligatures: none;
+}
+pluto-output table > tbody td code {
+    font-size: 0.75rem;
+}
+
+pluto-output table td,
+pluto-output table th {
+    padding: 0.2rem 0.5rem;
+}
+
+pluto-output table > tbody tr:hover {
+    background-color: var(--table-bg-hover-color);
+}
+pluto-output table pre {
+    white-space: pre;
+}
+
+pluto-output kbd,
+kbd {
+    letter-spacing: -0.7px;
+    border: 1px solid var(--kbd-border-color);
+    border-radius: 3px;
+    padding: 0.1em 0.4em;
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+
+pluto-output mjx-assistive-mml {
+    height: 1px;
+}
+
+
+.raw-html-wrapper > div.markdown {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+pluto-output details {
+    border: 1px solid var(--rule-color);
+    border-radius: 4px;
+    padding: 0.5em 0.5em 0;
+    margin-block-start: 0;
+    margin-block-end: var(--pluto-cell-spacing);
+}
+
+pluto-output details:first-child {
+    margin-block-start: 0;
+}
+
+pluto-output details:last-child {
+    margin-block-end: 0;
+}
+
+pluto-output details summary {
+    cursor: pointer;
+    font-family: var(--system-ui-font-stack);
+    font-weight: bold;
+    border-radius: 3px;
+    padding: 0.5em;
+    margin: -0.5em -0.5em 0;
+    transition:
+        color 0.25s ease-in-out,
+        background-color 0.25s ease-in-out;
+    
+    background-clip: padding-box;
+}
+
+pluto-output details summary:hover {
+    color: var(--blockquote-color);
+    background-color: var(--blockquote-bg);
+}
+
+pluto-output details[open] {
+    padding: 0.5em;
+}
+
+pluto-output details[open] summary {
+    border-bottom: 1px solid var(--rule-color);
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-bottom: 0.5em;
+}
+
+
+.pluto-docs-binding {
+    margin: 0.5em;
+    padding: 1em;
+    border-radius: 1em;
+    background: var(--docs-binding-bg);
+    color: var(--pluto-output-color);
+}
+
+.pluto-docs-binding > span {
+    display: inline-block;
+    transform: translate(-1.2em, -73%);
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-top: -1em;
+    padding: 0.235rem;
+    border-radius: 0.4rem;
+    background: var(--pluto-output-bg-color);
+    color: var(--black);
+}
+
+.pluto-docs-binding h1 {
+    font-size: 1.4em;
+}
+
+.pluto-docs-binding h2 {
+    font-size: 1.3em;
+}
+.pluto-docs-binding h3,
+.pluto-docs-binding h4,
+.pluto-docs-binding h5,
+.pluto-docs-binding h6 {
+    font-size: 1.1em;
+}
+
+
+
+
+
+
+
+pluto-tree,
+pluto-tree-pair {
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.75rem;
+}
+pluto-tree {
+    color: var(--pluto-tree-color);
+    white-space: pre;
+    cursor: pointer;
+}
+
+pluto-tree,
+pluto-tree-items {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    direction: ltr;
+}
+pluto-tree.collapsed,
+pluto-tree.collapsed pluto-tree,
+pluto-tree.collapsed pluto-tree-items {
+    flex-direction: row;
+    align-items: baseline;
+}
+
+pluto-tree-items {
+    cursor: auto;
+}
+
+pluto-tree-prefix {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: baseline;
+}
+
+pluto-tree > pluto-tree-prefix::before {
+    display: inline-block;
+    position: relative;
+    content: "";
+    background-size: 100%;
+    height: 1em;
+    width: 1em;
+    bottom: -2px;
+    opacity: 0.5;
+    cursor: pointer;
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/caret-down-outline.svg");
+    filter: var(--image-filters);
+}
+
+pluto-tree.collapsed pluto-tree > pluto-tree-prefix::before {
+    display: none;
+}
+
+pluto-tree.collapsed > pluto-tree-prefix::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/caret-forward-outline.svg");
+}
+
+pluto-tree p-r > p-v {
+    display: inline-flex;
+    color: var(--pluto-output-color);
+}
+
+pluto-tree.collapsed pluto-tree-items.Array > p-r > p-k,
+pluto-tree.collapsed pluto-tree-items.Set > p-r > p-k,
+pluto-tree.collapsed pluto-tree-items.Tuple > p-r > p-k,
+pluto-tree.collapsed pluto-tree-items.struct > p-r > p-k {
+    display: none;
+}
+
+pluto-tree > pluto-tree-prefix > .long {
+    display: block;
+}
+pluto-tree > pluto-tree-prefix > .short {
+    display: none;
+}
+pluto-tree.collapsed > pluto-tree-prefix > .long {
+    display: none;
+}
+pluto-tree.collapsed > pluto-tree-prefix > .short {
+    display: block;
+}
+
+
+
+pluto-tree p-r {
+    margin-left: 3em;
+}
+pluto-tree.collapsed p-r {
+    margin-left: 0.5em;
+}
+
+pluto-tree.collapsed p-r:first-child {
+    margin-left: 0;
+}
+
+pluto-tree pluto-tree-items.Array > p-r > p-k,
+pluto-tree pluto-tree-items.Set > p-r > p-k,
+pluto-tree pluto-tree-items.Tuple > p-r > p-k {
+    margin-right: 1em;
+    opacity: 0.5;
+    user-select: none;
+}
+
+
+
+pluto-tree.Array > pluto-tree-prefix::after {
+    content: "[";
+}
+
+pluto-tree pluto-tree-items.Array::after {
+    content: "]";
+}
+
+pluto-tree.Set > pluto-tree-prefix::after {
+    content: "([";
+}
+
+pluto-tree pluto-tree-items.Set::after {
+    content: "])";
+}
+
+pluto-tree.Tuple > pluto-tree-prefix::after,
+pluto-tree.Dict > pluto-tree-prefix::after,
+pluto-tree.NamedTuple > pluto-tree-prefix::after,
+pluto-tree.struct > pluto-tree-prefix::after {
+    content: "(";
+}
+
+pluto-tree pluto-tree-items.Tuple::after,
+pluto-tree pluto-tree-items.Dict::after,
+pluto-tree pluto-tree-items.NamedTuple::after,
+pluto-tree pluto-tree-items.struct::after {
+    content: ")";
+}
+
+
+
+pluto-tree pluto-tree-items.Array > p-r > p-k::after,
+pluto-tree pluto-tree-items.Set > p-r > p-k::after,
+pluto-tree pluto-tree-items.Tuple > p-r > p-k::after {
+    content: ":";
+}
+
+pluto-tree-pair > p-r > p-k::after,
+pluto-tree pluto-tree-items.Dict > p-r > p-k::after {
+    content: " => ";
+}
+
+pluto-tree pluto-tree-items.NamedTuple > p-r > p-k::after,
+pluto-tree pluto-tree-items.struct > p-r > p-k::after {
+    content: " = ";
+}
+
+pluto-tree.collapsed p-r::after {
+    content: ",";
+}
+
+pluto-tree.collapsed p-r:last-child::after {
+    content: "";
+}
+
+pluto-tree-more {
+    display: inline-block;
+    padding: 0.6em 0em;
+    cursor: pointer;
+    
+    width: 100%;
+    white-space: nowrap;
+}
+
+pluto-tree-more.disabled {
+    cursor: not-allowed;
+}
+
+pluto-tree-more::before {
+    margin-left: 0.2em;
+    margin-right: 0.5em;
+    bottom: -0.1em;
+    display: inline-block;
+    position: relative;
+    content: "";
+    background-size: 100%;
+    height: 1em;
+    width: 1em;
+    opacity: 0.5;
+    filter: var(--image-filters);
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/ellipsis-vertical.svg");
+}
+
+pluto-tree-more.loading::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/sync-outline.svg");
+    animation: loadspin 3s ease-in-out infinite;
+}
+
+@keyframes loadspin {
+    0% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(180deg);
+    }
+    50% {
+        transform: rotate(180deg);
+    }
+    75% {
+        transform: rotate(360deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+pluto-tree.collapsed pluto-tree-more {
+    margin: 0em;
+}
+pluto-tree.collapsed pluto-tree-more::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/ellipsis-horizontal.svg");
+}
+
+
+
+pluto-tree.collapsed img {
+    max-width: 4rem;
+    max-height: 4rem;
+}
+
+pluto-tree img {
+    max-width: 12rem;
+    max-height: 8rem;
+}
+
+pluto-tree p-r pre {
+    white-space: pre;
+    word-break: normal;
+}
+
+
+
+jlerror {
+    font-size: 0.75rem;
+    font-family: var(--julia-mono-font-stack);
+}
+jlerror {
+    display: block;
+    padding: 1em;
+    background-color: var(--code-section-bg-color);
+    border: 3px solid var(--pkg-terminal-border-color);
+    border-radius: 0.6em;
+    margin: 1em 0;
+    overflow-wrap: break-word;
+}
+
+jlerror > header {
+    color: var(--jlerror-header-color);
+    border-left: 3px solid var(--jlerror-header-color);
+    padding: 0.7rem;
+    background: var(--white);
+    border-radius: 3px;
+}
+jlerror > header > p {
+    margin-block-end: 0.2em;
+    white-space: pre-wrap;
+}
+jlerror > header > p:first-child {
+    font-weight: bold;
+    margin-block-start: 0;
+}
+jlerror .stacktrace-header,
+jlerror .error-header {
+    font-family: var(--system-ui-font-stack);
+}
+jlerror .error-header {
+    margin-block-end: 1em;
+}
+jlerror secret-h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--pluto-output-h-color);
+}
+jlerror > section {
+    border-block-start: 3px dashed var(--pkg-terminal-border-color);
+    margin-block-start: 1rem;
+    padding-block-start: 1rem;
+}
+jlerror .stacktrace-waiting-to-view {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 1rem 0 0 0;
+}
+jlerror .stacktrace-waiting-to-view button {
+    background: var(--white);
+    border: 3px solid var(--pkg-terminal-border-color);
+    border: none;
+    border-radius: 6px;
+    padding: 0.5em 1em;
+    color: var(--pluto-output-color);
+    font-family: var(--system-ui-font-stack);
+    cursor: pointer;
+    font-weight: 700;
+}
+jlerror > section > ol {
+    line-height: 1.6;
+    
+    
+    
+}
+jlerror > section > ol > li {
+    margin-block-end: 1em;
+}
+
+jlerror > section > ol > li:not(.important):not(:hover) {
+    opacity: 0.5;
+}
+
+jlerror > section > ol > li:not(.important)::marker {
+    font-weight: 100;
+}
+jlerror > section > ol > li.from_this_notebook {
+    --bg: var(--color-base-100);
+    background: var(--bg);
+    outline: 3px solid var(--bg);
+    padding: 0.4em 0em;
+    border-radius: 0.6em;
+}
+jlerror > section .classical-frame > mark {
+    background: var(--jlerror-mark-bg-color);
+    border-radius: 6px;
+    color: var(--jlerror-mark-color);
+    font-family: var(--julia-mono-font-stack);
+    font-variant-ligatures: none;
+}
+jlerror > section .classical-frame > mark > strong {
+    color: var(--black);
+}
+jlerror > section .classical-frame s-span {
+    
+}
+jlerror > section .classical-frame s-span .argument_name {
+    color: var(--jlerror-mark-color);
+    color: var(--cm-color-variable);
+    color: var(--cm-color-type);
+}
+jlerror > section .frame-source {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    
+}
+jlerror > section .frame-source > a {
+    background: var(--jlerror-a-bg-color);
+    border-radius: 4px;
+    padding: 1px 7px;
+    text-decoration: none;
+    border-left: 3px solid var(--jlerror-a-border-left-color);
+    
+}
+jlerror > section .frame-source > a:not([href]) {
+    filter: grayscale(1);
+}
+jlerror > section .frame-source > a[href].remote-url {
+    filter: hue-rotate(160deg);
+}
+jlerror > section li.from_this_notebook:not(.from_this_cell) .frame-source > a[href] {
+    filter: hue-rotate(50deg);
+}
+jlerror > section .frame-source > span {
+    opacity: 0.4;
+    padding: 0px 0.2em;
+}
+jlerror > section .doclink {
+    user-select: none;
+}
+
+jlerror li::marker {
+    background: red;
+    border: 3px solid red;
+    
+    font-weight: 900;
+    color: var(--pluto-logs-key-color);
+}
+
+jlerror li.from_this_notebook .classical-frame {
+    
+}
+
+jlerror li a.frame-line-preview {
+    display: block;
+    text-decoration: none;
+    border: 3px solid var(--cm-color-clickable-underline);
+    --br: 0.4rem;
+    border-radius: var(--br);
+    --crop: 0;
+}
+jlerror li .frame-line-preview pre:not(.asdfdsaf) {
+    background-color: var(--code-background);
+    padding: 0;
+    border-radius: var(--br);
+    overflow: hidden;
+    position: relative;
+    display: block;
+}
+
+jlerror li:not(.from_this_cell) .frame-line-preview pre::after {
+    content: "cell preview";
+    display: block;
+    position: absolute;
+    bottom: 0;
+    right: 1ch;
+    font-weight: 900;
+    opacity: 0.6;
+}
+
+jlerror li .frame-line-preview pre > code {
+    padding: 0;
+}
+jlerror li .frame-line-preview pre > code:not(:only-child).frame-line {
+    background: var(--cm-highlighted);
+}
+jlerror li .frame-line-preview pre > code:not(.frame-line) {
+    opacity: 0.7;
+}
+jlerror li .frame-line-preview pre > code::before {
+    content: var(--before-content);
+    color: var(--cm-color-line-numbers);
+    margin-right: 0.7em;
+    width: 2ch;
+    display: inline-block;
+    text-align: right;
+}
+
+jlerror li .frame-line-preview pre > code:first-of-type:not(.frame-line) {
+    margin-top: var(--crop);
+}
+jlerror li .frame-line-preview pre > code:last-of-type:not(.frame-line) {
+    margin-bottom: var(--crop);
+}
+
+jlerror .dont-panic {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0.5em;
+    background: var(--pluto-logs-debug-color);
+    color: var(--black);
+    border-radius: 0.2em;
+    font-family: var(--system-ui-font-stack);
+    font-size: 1.2rem;
+    font-weight: 700;
+    transform: rotate(6deg);
+}
+
+pluto-editor.disable_ui jlerror .dont-panic {
+    display: none;
+}
+
+pluto-logs jlerror .dont-panic {
+    display: none;
+}
+
+table.pluto-table {
+    table-layout: fixed;
+}
+
+table.pluto-table td {
+    max-width: 300px;
+    overflow: auto;
+}
+
+@supports (-moz-appearance: none) {
+    table.pluto-table td {
+        max-width: unset;
+        overflow: visible;
+    }
+
+    table.pluto-table td > div {
+        max-width: 300px;
+        overflow: auto;
+    }
+}
+
+table.pluto-table .schema-types {
+    color: var(--pluto-schema-types-color);
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.75rem;
+    opacity: 0;
+}
+
+table.pluto-table .schema-types th {
+    border-bottom: 1px solid var(--pluto-schema-types-border-color);
+    background-color: var(--main-bg-color);
+    height: 2rem;
+}
+
+table.pluto-table thead:hover .schema-types {
+    opacity: 1;
+}
+
+table.pluto-table .schema-names th {
+    transform: translate(0, 0.5em);
+    transition: transform 0.1s ease-in-out;
+}
+table.pluto-table .schema-names th:first-child,
+table.pluto-table .schema-types th:first-child {
+    z-index: 2;
+    left: -10px;
+}
+
+table.pluto-table .schema-names th,
+table.pluto-table .schema-types th:first-child {
+    background-color: var(--main-bg-color);
+    position: sticky;
+    top: calc(0.25rem - var(--pluto-cell-spacing));
+    height: 2rem;
+    z-index: 1;
+}
+
+table.pluto-table thead:hover .schema-names th {
+    transform: translate(0, 0);
+}
+
+table.pluto-table tbody th:first-child {
+    background-color: var(--main-bg-color);
+    position: sticky;
+    left: -10px; 
+    white-space: nowrap;
+}
+
+table.pluto-table .pluto-tree-more-td {
+    text-align: left;
+    overflow: unset;
+}
+
+table.pluto-table .pluto-tree-more-td pluto-tree-more {
+    overflow: unset;
+    position: sticky;
+    left: 0;
+    top: 2rem;
+    max-width: 650px;
+}
+
+table.pluto-table tr.empty div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    font-size: 1.5rem;
+    flex-flow: column nowrap;
+}
+table.pluto-table tr.empty small {
+    font-size: 0.5rem;
+}
+
+pluto-tree.collapsed p-v > pre {
+    max-height: 2em;
+    overflow-y: hidden;
+}
+
+
+@media not print {
+
+.plutoui-toc {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Cantarell, "Apple Color Emoji",
+		"Segoe UI Emoji", "Segoe UI Symbol", system-ui, sans-serif;
+	--main-bg-color: var(--color-base-100);
+	--pluto-output-color: var(--color-base-content);
+	--pluto-output-h-color: var(--color-base-content);
+	--sidebar-li-active-bg: color-mix(in oklab, var(--color-primary) 12%, transparent);
+	--icon-filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+	.plutoui-toc {
+		--main-bg-color: var(--color-base-100);
+		--pluto-output-color: var(--color-base-content);
+		--pluto-output-h-color: var(--color-base-content);
+		--sidebar-li-active-bg: color-mix(in oklab, var(--color-primary) 12%, transparent);
+		--icon-filter: none;
+	}
+}
+
+.plutoui-toc.aside {
+	color: var(--pluto-output-color);
+	position: fixed;
+	right: 1rem;
+	top: 5rem;
+	width: min(80vw, 300px);
+	padding: 0.5rem;
+	padding-top: 0em;
+	
+	border-radius: 10px;
+	max-height: calc(100vh - 5rem - 90px);
+	overflow: auto;
+	z-index: 40;
+	background-color: var(--main-bg-color);
+	transition: transform 300ms cubic-bezier(0.18, 0.89, 0.45, 1.12);
+}
+
+.plutoui-toc.smallscreen:not(.hide) {
+	box-shadow: 0 0 11px 0px color-mix(in oklab, var(--color-base-content) 6%, transparent);
+}
+
+.plutoui-toc.aside.hide {
+	transform: translateX(calc(100% - 28px));
+	color: transparent;
+}
+.plutoui-toc.aside.hide section {
+	display: none;
+}
+.plutoui-toc.aside.hide header {
+	margin-bottom: 0em;
+	padding-bottom: 0em;
+	border-bottom: none;
+}
+}  
+.plutoui-toc.aside.hide .open-toc,
+.plutoui-toc.aside:not(.hide) .closed-toc,
+.plutoui-toc:not(.aside) .closed-toc {
+	display: none;
+}
+
+@media (prefers-reduced-motion) {
+  .plutoui-toc.aside {
+	transition-duration: 0s;
+  }
+}
+
+.toc-toggle {
+	cursor: pointer;
+    padding: 1em;
+    margin: -1em;
+    margin-right: -0.7em;
+    line-height: 1em;
+    display: flex;
+}
+
+.toc-toggle::before {
+    content: "";
+    display: inline-block;
+    height: 1em;
+    width: 1em;
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/list-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LW88L3RpdGxlPjxsaW5lIHgxPSIxNjAiIHkxPSIxNDQiIHgyPSI0NDgiIHkyPSIxNDQiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGxpbmUgeDE9IjE2MCIgeTE9IjI1NiIgeDI9IjQ0OCIgeTI9IjI1NiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48bGluZSB4MT0iMTYwIiB5MT0iMzY4IiB4Mj0iNDQ4IiB5Mj0iMzY4IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjxjaXJjbGUgY3g9IjgwIiBjeT0iMTQ0IiByPSIxNiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjI1NiIgcj0iMTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGNpcmNsZSBjeD0iODAiIGN5PSIzNjgiIHI9IjE2IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjwvc3ZnPg==");
+    background-size: 1em;
+	filter: var(--icon-filter);
+}
+
+.aside .toc-toggle.open-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-forward-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI2OCAxMTIgNDEyIDI1NiAyNjggNDAwIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIzOTIiIHkxPSIyNTYiIHgyPSIxMDAiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+.aside .toc-toggle.closed-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-back-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI0NCA0MDAgMTAwIDI1NiAyNDQgMTEyIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIxMjAiIHkxPSIyNTYiIHgyPSI0MTIiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+
+
+
+.plutoui-toc header {
+	display: flex;
+	align-items: center;
+	gap: .3em;
+	font-size: 1.5em;
+	
+	margin-bottom: 0.4em;
+	padding: 0.5rem;
+	margin-left: 0;
+	margin-right: 0;
+	font-weight: bold;
+	
+	position: sticky;
+	top: 0px;
+	background: var(--main-bg-color);
+	z-index: 41;
+}
+.plutoui-toc.aside header {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+.plutoui-toc section .toc-row {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding: .1em;
+	border-radius: .2em;
+}
+
+.plutoui-toc section .toc-row.H1 {
+	margin-top: 1em;
+}
+
+
+.plutoui-toc.aside section .toc-row.in-view {
+	background: var(--sidebar-li-active-bg);
+}
+
+
+	
+.highlight-pluto-cell-shoulder {
+	background: color-mix(in oklab, var(--color-primary) 7%, transparent);
+	background-clip: padding-box;
+}
+
+.plutoui-toc section a {
+	text-decoration: none;
+	font-weight: normal;
+	color: var(--pluto-output-color);
+}
+.plutoui-toc section a:hover {
+	color: var(--pluto-output-h-color);
+}
+
+.plutoui-toc.indent section a.H1 {
+	font-weight: 700;
+	line-height: 1em;
+}
+
+.plutoui-toc.indent section .after-H2 a { padding-left: 10px; }
+.plutoui-toc.indent section .after-H3 a { padding-left: 20px; }
+.plutoui-toc.indent section .after-H4 a { padding-left: 30px; }
+.plutoui-toc.indent section .after-H5 a { padding-left: 40px; }
+.plutoui-toc.indent section .after-H6 a { padding-left: 50px; }
+
+.plutoui-toc.indent section a.H1 { padding-left: 0px; }
+.plutoui-toc.indent section a.H2 { padding-left: 10px; }
+.plutoui-toc.indent section a.H3 { padding-left: 20px; }
+.plutoui-toc.indent section a.H4 { padding-left: 30px; }
+.plutoui-toc.indent section a.H5 { padding-left: 40px; }
+.plutoui-toc.indent section a.H6 { padding-left: 50px; }
+
+
+.plutoui-toc.indent section a.pluto-docs-binding-el,
+.plutoui-toc.indent section a.ASSIGNEE
+	{
+	font-family: JuliaMono, monospace;
+	font-size: .8em;
+	
+	font-weight: 700;
+    font-style: italic;
+	color: var(--cm-var-color); 
+}
+.plutoui-toc.indent section a.pluto-docs-binding-el::before,
+.plutoui-toc.indent section a.ASSIGNEE::before
+	{
+	content: "> ";
+	opacity: .3;
+}
+
+
+.plutoui-toc {
+  --main-bg-color: var(--color-base-100);
+  --pluto-output-color: var(--color-base-content);
+  --pluto-output-h-color: var(--color-base-content);
+  --sidebar-li-active-bg: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  --icon-filter: none;
+  --cm-var-color: var(--color-base-content);
+  border: 1px solid var(--color-base-300);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .plutoui-toc { --icon-filter: none; } }
+
+
+
+
+
+
+:root {
+    --ansi-black: var(--color-base-content);
+    --ansi-red: var(--color-error, #dc2626);
+    --ansi-green: var(--color-success, #16a34a);
+    --ansi-yellow: var(--color-warning, #d97706);
+    --ansi-blue: var(--color-info, #3b82f6);
+    --ansi-magenta: var(--color-secondary, #7c3aed);
+    --ansi-cyan: var(--color-accent, #0891b2);
+    --ansi-white: color-mix(in oklab, var(--color-base-content) 35%, var(--color-base-100));
+    --ansi-bright-black: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+    --ansi-bright-red: var(--color-error, #ef4444);
+    --ansi-bright-green: var(--color-success, #22c55e);
+    --ansi-bright-yellow: var(--color-warning, #eab308);
+    --ansi-bright-blue: var(--color-info, #60a5fa);
+    --ansi-bright-magenta: var(--color-secondary, #a855f7);
+    --ansi-bright-cyan: var(--color-accent, #22d3ee);
+    --ansi-bright-white: var(--color-base-content);
+}
+
+
+.ansi-black-fg {
+    color: var(--ansi-black);
+}
+.ansi-red-fg {
+    color: var(--ansi-red);
+}
+.ansi-green-fg {
+    color: var(--ansi-green);
+}
+.ansi-yellow-fg {
+    color: var(--ansi-yellow);
+}
+.ansi-blue-fg {
+    color: var(--ansi-blue);
+}
+.ansi-magenta-fg {
+    color: var(--ansi-magenta);
+}
+.ansi-cyan-fg {
+    color: var(--ansi-cyan);
+}
+.ansi-white-fg {
+    color: var(--ansi-white);
+}
+
+.ansi-bright-black-fg {
+    color: var(--ansi-bright-black);
+}
+.ansi-bright-red-fg {
+    color: var(--ansi-bright-red);
+}
+.ansi-bright-green-fg {
+    color: var(--ansi-bright-green);
+}
+.ansi-bright-yellow-fg {
+    color: var(--ansi-bright-yellow);
+}
+.ansi-bright-blue-fg {
+    color: var(--ansi-bright-blue);
+}
+.ansi-bright-magenta-fg {
+    color: var(--ansi-bright-magenta);
+}
+.ansi-bright-cyan-fg {
+    color: var(--ansi-bright-cyan);
+}
+.ansi-bright-white-fg {
+    color: var(--ansi-bright-white);
+}
+
+
+.ansi-black-bg {
+    background-color: var(--ansi-black);
+}
+.ansi-red-bg {
+    background-color: var(--ansi-red);
+}
+.ansi-green-bg {
+    background-color: var(--ansi-green);
+}
+.ansi-yellow-bg {
+    background-color: var(--ansi-yellow);
+}
+.ansi-blue-bg {
+    background-color: var(--ansi-blue);
+}
+.ansi-magenta-bg {
+    background-color: var(--ansi-magenta);
+}
+.ansi-cyan-bg {
+    background-color: var(--ansi-cyan);
+}
+.ansi-white-bg {
+    background-color: var(--ansi-white);
+}
+
+.ansi-bright-black-bg {
+    background-color: var(--ansi-bright-black);
+}
+.ansi-bright-red-bg {
+    background-color: var(--ansi-bright-red);
+}
+.ansi-bright-green-bg {
+    background-color: var(--ansi-bright-green);
+}
+.ansi-bright-yellow-bg {
+    background-color: var(--ansi-bright-yellow);
+}
+.ansi-bright-blue-bg {
+    background-color: var(--ansi-bright-blue);
+}
+.ansi-bright-magenta-bg {
+    background-color: var(--ansi-bright-magenta);
+}
+.ansi-bright-cyan-bg {
+    background-color: var(--ansi-bright-cyan);
+}
+.ansi-bright-white-bg {
+    background-color: var(--ansi-bright-white);
+}
+
+
+pluto-log-dot.Stdout {
+    --ansi-red: var(--color-error, #dc2626);
+    --ansi-magenta: var(--color-secondary, #7c3aed);
+    --ansi-white: color-mix(in oklab, var(--color-base-content) 35%, var(--color-base-100));
+    --ansi-bright-yellow: var(--color-warning, #eab308);
+    --ansi-bright-blue: var(--color-info, #60a5fa);
+    --ansi-bright-white: var(--color-base-content);
+    --ansi-bright-black: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+
+pluto-log-dot.Stdout .ansi-bright-black-fg:is(.ansi-white-bg, .ansi-bright-white-bg) {
+    text-shadow: none;
+    color: black;
+}
+
+
+
+
+
+pre code.hljs {
+    display: block;
+    overflow-x: auto;
+    padding: 1em;
+}
+code.hljs {
+    padding: 3px 5px;
+}
+.hljs {
+    color: var(--cm-color-editor-text);
+}
+
+.hljs-keyword { color: var(--cm-color-keyword); }
+
+.hljs-built_in,
+.hljs-type { color: var(--cm-color-builtin); }
+
+.hljs-literal,
+.hljs-number { color: var(--cm-color-literal); }
+
+.hljs-property { color: var(--cm-color-symbol); }
+
+.hljs-regexp,
+.hljs-string { color: var(--cm-color-string); }
+
+.hljs-char.escape { color: var(--cm-color-literal); }
+.hljs-subst { color: var(--cm-color-editor-text); }
+.hljs-symbol { color: var(--cm-color-symbol); }
+
+.hljs-variable,
+.hljs-title { color: var(--cm-color-variable); }
+
+.hljs-comment { color: var(--cm-color-comment); }
+.hljs-doctag { color: var(--cm-color-keyword); }
+
+.hljs-meta { color: var(--cm-color-macro); font-weight: 700; }
+
+.hljs-bullet { color: var(--cm-color-keyword); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+.hljs-link { color: var(--cm-color-string); text-decoration: underline; }
+.hljs-quote { color: var(--cm-color-comment); }
+
+.hljs-code,
+.hljs-formula { color: var(--cm-color-comment); }
+
+.hljs-selector-tag,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo { color: var(--cm-color-variable); }
+
+.hljs-template-tag { color: var(--cm-color-symbol); }
+.hljs-template-variable { color: var(--cm-color-variable); }
+
+
+
+
+
+
+
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --inter-ui-font-stack: var(--system-ui-font-stack);
+    --system-fonts-mono: var(--julia-mono-font-stack);
+
+    color-scheme: light dark;
+    font-family: var(--inter-ui-font-stack);
+    font-size: 17px;
+
+    --black: var(--color-base-content);
+    --gray1: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+    --white: var(--color-base-100);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --black: var(--color-base-content);
+        --gray1: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+        --white: var(--color-base-100);
+    }
+}
+
+body {
+    max-width: 700px;
+    margin: 0 auto;
+    margin-top: 3rem;
+    padding: 1rem;
+}
+
+jlerror code,
+jlerror pre {
+    font-family: var(--system-fonts-mono);
+    color: var(--gray1);
+}
+jlerror pre code {
+    color: inherit;
+}
+jlerror code {
+    font-size: 0.9rem;
+}
+
+jlerror pre {
+    
+    overflow: auto;
+
+    border-left: 8px solid color-mix(in oklab, var(--color-error) 26%, transparent);
+    padding-left: 1rem;
+}
+
+jlerror pre:first-line {
+    font-weight: bolder;
+    line-height: 2em;
+    
+    color: var(--black);
+
+    
+    
+}
+
+a {
+    font-weight: bolder;
+    color: unset;
+}
+
+a:visited {
+    
+}
+
+:root:is([data-theme="fun-dark"],[data-theme="classic-dark"],[data-theme="dark"],[data-theme="synthwave"],[data-theme="halloween"],[data-theme="forest"],[data-theme="aqua"],[data-theme="black"],[data-theme="luxury"],[data-theme="dracula"],[data-theme="business"],[data-theme="night"],[data-theme="coffee"],[data-theme="dim"],[data-theme="sunset"],[data-theme="abyss"]) .plutoui-toc .toc-toggle::before{filter:invert(1) opacity(.78)}
+</style>
+</head>
+<body>
+<div class="snap-theme-picker">
+  <span aria-hidden="true">🎨</span>
+  <select id="snap-theme-select" aria-label="Theme" onchange="__piSetTheme(this.value)">
+    <optgroup label="Snapshot fun">
+      <option value="fun-light">fun-light</option>
+      <option value="fun-dark">fun-dark</option>
+    </optgroup>
+    <optgroup label="Snapshot classic (Pluto palette)">
+      <option value="classic-light">classic-light</option>
+      <option value="classic-dark">classic-dark</option>
+    </optgroup>
+    <optgroup label="DaisyUI">
+      <option value="light">light</option>
+      <option value="dark">dark</option>
+      <option value="cupcake">cupcake</option>
+      <option value="bumblebee">bumblebee</option>
+      <option value="emerald">emerald</option>
+      <option value="corporate">corporate</option>
+      <option value="synthwave">synthwave</option>
+      <option value="retro">retro</option>
+      <option value="cyberpunk">cyberpunk</option>
+      <option value="valentine">valentine</option>
+      <option value="halloween">halloween</option>
+      <option value="garden">garden</option>
+      <option value="forest">forest</option>
+      <option value="aqua">aqua</option>
+      <option value="lofi">lofi</option>
+      <option value="pastel">pastel</option>
+      <option value="fantasy">fantasy</option>
+      <option value="wireframe">wireframe</option>
+      <option value="black">black</option>
+      <option value="luxury">luxury</option>
+      <option value="dracula">dracula</option>
+      <option value="cmyk">cmyk</option>
+      <option value="autumn">autumn</option>
+      <option value="business">business</option>
+      <option value="acid">acid</option>
+      <option value="lemonade">lemonade</option>
+      <option value="night">night</option>
+      <option value="coffee">coffee</option>
+      <option value="winter">winter</option>
+      <option value="dim">dim</option>
+      <option value="nord">nord</option>
+      <option value="sunset">sunset</option>
+    </optgroup>
+  </select>
+</div>
+<script>
+function __piSetTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('snap-theme',t);}catch(e){}}
+(function(){var sel=document.getElementById('snap-theme-select');if(sel)sel.value=document.documentElement.getAttribute('data-theme')||'fun-light';})();
+</script>
+
+<main>
+<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">using PlutoUI</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-7bc1fe50-2c14-445b-a624-2c726f61cd29"><bond def="x" unique_id="nauqzdhujfkm"><input type='range' min='1' max='10' value='1'></bond></pluto-output><pre class="pl-code"><code class="pl-jl">@bind x Slider(1:10)</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-f353af6f-9025-4b04-91a0-fec2fe4058e3"><bond def="y" unique_id="skmmjhqpgekp"><input type='range' min='1' max='5' value='1'></bond></pluto-output><pre class="pl-code"><code class="pl-jl">@bind y Slider(5:9)</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-721528f4-3ca4-471e-a586-49b5762b17d3">1</pluto-output><pre class="pl-code"><code class="pl-jl">x</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-5dcd9da3-e136-4d6d-9557-c470f3df8e95">5</pluto-output><pre class="pl-code"><code class="pl-jl">y</code></pre></div>
+</main>
+<script type="application/json" id="snapshot-embedded-assets">{"group_0.wasm":"AGFzbQEAAAABjQImUABfAX8ATwEAXwF/AF54AV8BZAIATwEAXwV/AGMEAWMEAX4AZAMAXwBedwFeYwAAXwNkAgBjAwB+AV5jAAFfA2QJAGQCAH4AXwN+AX4AZAoATwEAXwJ/AGMLAU8BAF8CfwBjBgFPAQBfAn8AYwQBUAEAXwJ/AH8BXmMBAU8BD18DfwB/AW8BYAABYwBgAAFkBU4CXwBPAQBfAX8AXn4BYAABfk4CTwEAXwF/AF8ATgJeeAFPAQBfAX8AYAJkAGQRAGABZG8AYAABZG9gAmQGfwFkb2ABZAAAYAAAYAABZBFgAAFkBGABZAMBZARgAWQDAX5gAWMEAX9gA2MGf38BZG9OAl8AYAJkAGQRAAJrBAtzbmFwc2hvdF9pbwdvdXRfc3RyAB0EZGFydBRzdGFja1RyYWNlR2V0Q3VycmVudAAeC3NuYXBzaG90X2lvBmluX2k2NAAXDndhc206anMtc3RyaW5nEWZyb21DaGFyQ29kZUFycmF5ACcDFBMXFxIfICEiKRIjJBMTExMlEiYSBAUBYwAACA0DAQAcBtcU2QFjBAHQcQtkAABBkgH7AAALYwUB0HELYwUB0HELYwUB0HELYwUB0HELfwFBAAtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtjBwHQcQtjAQHQcQtjAQHQcQtjBwHQcQtjAQHQcQtjAQHQcQtjBwHQcQtjAQHQcQtjAQHQcQtkAQBB4QD7AAELYwcB0HELYwEB0HELYwEB0HELYwQB0HELYwAB0HELYwcB0HELYwUB0HELYwEB0HELYwQB0HELYwAB0HELYwcB0HELYwUB0HELYwEB0HELYxAB0HELYwQB0HELfwFBAAt/AUEAC38BQQALfwFBAAt/AUEAC2QNAEHgANBx+wANC2QOAEGRAdBx+wAOC2QMAEGQAdBx+wAMC2QVAEH6APsAFQtkGABB/QD7ABgLZBsAQdwA+wAbC2QWAEIBQgpC5ABC6AdCkM4AQqCNBkLAhD1CgK3iBEKAwtcvQoCU69wDQoDIr6AlQoDQ28P0AkKAoJSljR1CgMDK84SjAkKAgOmDsd4WQoCAmqbqr+MBQoCAhP6m3uERQoCAqOyFr9GxAUKAgJC7utat8A1CgICgz8jgyOOKf/sIFhQLZAYAQbDgAEGw4gBBsOQAQbDmAEGw6ABBsOoAQbDsAEGw7gBBsPAAQbDyAEGx4ABBseIAQbHkAEGx5gBBsegAQbHqAEGx7ABBse4AQbHwAEGx8gBBsuAAQbLiAEGy5ABBsuYAQbLoAEGy6gBBsuwAQbLuAEGy8ABBsvIAQbPgAEGz4gBBs+QAQbPmAEGz6ABBs+oAQbPsAEGz7gBBs/AAQbPyAEG04ABBtOIAQbTkAEG05gBBtOgAQbTqAEG07ABBtO4AQbTwAEG08gBBteAAQbXiAEG15ABBteYAQbXoAEG16gBBtewAQbXuAEG18ABBtfIAQbbgAEG24gBBtuQAQbbmAEG26ABBtuoAQbbsAEG27gBBtvAAQbbyAEG34ABBt+IAQbfkAEG35gBBt+gAQbfqAEG37ABBt+4AQbfwAEG38gBBuOAAQbjiAEG45ABBuOYAQbjoAEG46gBBuOwAQbjuAEG48ABBuPIAQbngAEG54gBBueQAQbnmAEG56ABBueoAQbnsAEG57gBBufAAQbnyAPsIBmQLZAgA+wgCANBxQgD7AAgLZAMA+wgCAPsAAwtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAwBB7gBB7wBB9ABB3wBB4QBB9ABB7wBB7QBB6QBB4wD7CAIK+wADC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAMAQcMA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","group_1.wasm":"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AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAwBB7gBB7wBB9ABB3wBB4QBB9ABB7wBB7QBB6QBB4wD7CAIK+wADC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAEAQeEA+wABC2QBAEHhAPsAAQtkAQBB4QD7AAELZAMAQcMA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","islands.json":{"abi":"snapshot-tape-v2","bond_graph":{"x":["x"],"y":["y"]},"fallback_groups":[],"fallback_warnings":true,"groups":[{"bonds":[{"desc":{"k":"int","signed":true,"w":64},"initial":1,"name":"x","transform":null}],"canvas_fonts":null,"canvas_glue":null,"cells":[{"desc":null,"fn":"cellbody_721528f43ca4471ea58649b5762b17d3","id":"721528f4-3ca4-471e-a586-49b5762b17d3","kind":"string"}],"target":{"arch":"wasm32","call_abi":"gc","compiler":"WasmTarget.jl","compiler_version":"0.8.1","features":["gc","js-string-builtins"],"host_modules":["snapshot_io"],"linked_modules":[],"os":"standalone","triplet":"wasm32-unknown-unknown-gc"},"wasm":"group_0.wasm"},{"bonds":[{"desc":{"k":"int","signed":true,"w":64},"initial":5,"name":"y","transform":[[1,5],[2,6],[3,7],[4,8],[5,9]]}],"canvas_fonts":null,"canvas_glue":null,"cells":[{"desc":null,"fn":"cellbody_5dcd9da3e1364d6d9557c470f3df8e95","id":"5dcd9da3-e136-4d6d-9557-c470f3df8e95","kind":"string"}],"target":{"arch":"wasm32","call_abi":"gc","compiler":"WasmTarget.jl","compiler_version":"0.8.1","features":["gc","js-string-builtins"],"host_modules":["snapshot_io"],"linked_modules":[],"os":"standalone","triplet":"wasm32-unknown-unknown-gc"},"wasm":"group_1.wasm"}],"version":2},"report.json":[{"arg_types":["Int64"],"bonds":["x"],"cells":[{"id":"721528f4-3ca4-471e-a586-49b5762b17d3","ok":true}],"fallback_kind":null,"judgement":"island","oracle_samples":5,"oracle_skipped":null,"reasons":[]},{"arg_types":["Int64"],"bonds":["y"],"cells":[{"id":"5dcd9da3-e136-4d6d-9557-c470f3df8e95","ok":true}],"fallback_kind":null,"judgement":"island","oracle_samples":5,"oracle_skipped":null,"reasons":[]}]}</script><script data-therapy-rerun="blocking">// Snapshot shim — the wasm-island slider "server", running in this tab.
+//
+// Pluto's exported HTML has slider_server_url set, so its stock frontend
+// (SliderServerClient.js) does:
+//   GET <url>/bondconnections/<notebook_hash>          -> msgpack bond graph
+//   GET <url>/staterequest/<notebook_hash>/<b64bonds>  -> msgpack {patches}
+//   (or POST <url>/staterequest/<notebook_hash>/ with msgpack body)
+// We intercept window.fetch BEFORE the editor boots and answer both locally:
+// bond connections from the manifest, staterequests by calling the
+// WasmTarget-compiled island of the matching bond group and shaping the same
+// patches a real PlutoSliderServer would send. Zero Pluto frontend
+// modification. No Julia. No network (beyond CDN assets).
+//
+// Manifest (islands.json, next to this script):
+//   { groups: [{ wasm, bonds: [{name, type: int|float|bool, initial}],
+//                cells: [{id, fn}] }] }
+// Bond args are passed to each cell export in manifest order; bonds the
+// client hasn't touched yet fall back to their initial values.
+
+(() => {
+    "use strict"
+
+    // Scope this runtime to its enclosing `.snap-notebook` fragment when embedded
+    // (allowing multiple notebooks to run simultaneously on one Therapy page), or
+    // to `document` for standalone pages.
+    const root = (document.currentScript && document.currentScript.closest &&
+                  document.currentScript.closest(".snap-notebook")) || document
+    const runtimes = (window.__snapshotIslandRuntimes ||= new Map())
+    for (const [k, rt] of Array.from(runtimes.entries())) {
+        if (k !== document && !k.isConnected) {
+            rt?.dispose?.()
+            runtimes.delete(k)
+        }
+    }
+    if (root === document) {
+        // Standalone page: retire any previous document runtime before taking
+        // ownership of fetch/render globals.
+        window.__snapshotIslandRuntime?.dispose?.()
+    } else {
+        runtimes.get(root)?.dispose?.()
+    }
+    const runtime = { disposed: false, dispose: null, root }
+    runtimes.set(root, runtime)
+    window.__snapshotIslandRuntime = runtime
+
+    const find_mount = (id) => root === document
+        ? document.getElementById("out-" + id)
+        : root.querySelector(`[id="out-${id}"]`)
+    const find_pluto_cell = (id) => root.querySelector(`pluto-cell[id="${id}"]`)
+    const find_pluto_cell_output = (id) => root.querySelector(`pluto-cell[id="${id}"] pluto-output > div`)
+
+    // ─── minimal msgpack (subset: nil/bool/int/float/str/bin/array/map) ───
+    const mp = {
+        decode(u8) {
+            let i = 0
+            const td = new TextDecoder()
+            const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength)
+            const read = () => {
+                const b = u8[i++]
+                if (b < 0x80) return b // positive fixint
+                if (b >= 0xe0) return b - 0x100 // negative fixint
+                if (b >= 0xa0 && b <= 0xbf) return str(b - 0xa0)
+                if (b >= 0x90 && b <= 0x9f) return arr(b - 0x90)
+                if (b >= 0x80 && b <= 0x8f) return map(b - 0x80)
+                switch (b) {
+                    case 0xc0: return null
+                    case 0xc2: return false
+                    case 0xc3: return true
+                    case 0xd4: return ext(1)
+                    case 0xd5: return ext(2)
+                    case 0xd6: return ext(4)
+                    case 0xd7: return ext(8)
+                    case 0xd8: return ext(16)
+                    case 0xc7: return ext(u8[i++])
+                    case 0xc4: return bin(u8[i++])
+                    case 0xc5: return bin(u16())
+                    case 0xc6: return bin(u32())
+                    case 0xca: { const v = view.getFloat32(i); i += 4; return v }
+                    case 0xcb: { const v = view.getFloat64(i); i += 8; return v }
+                    case 0xcc: return u8[i++]
+                    case 0xcd: return u16()
+                    case 0xce: return u32()
+                    case 0xcf: { const v = view.getBigUint64(i); i += 8; return v }
+                    case 0xd0: { const v = view.getInt8(i); i += 1; return v }
+                    case 0xd1: { const v = view.getInt16(i); i += 2; return v }
+                    case 0xd2: { const v = view.getInt32(i); i += 4; return v }
+                    case 0xd3: { const v = view.getBigInt64(i); i += 8; return v }
+                    case 0xd9: return str(u8[i++])
+                    case 0xda: return str(u16())
+                    case 0xdb: return str(u32())
+                    case 0xdc: return arr(u16())
+                    case 0xdd: return arr(u32())
+                    case 0xde: return map(u16())
+                    case 0xdf: return map(u32())
+                    default: throw new Error("msgpack: unsupported byte 0x" + b.toString(16))
+                }
+            }
+            const u16 = () => { const v = view.getUint16(i); i += 2; return v }
+            const u32 = () => { const v = view.getUint32(i); i += 4; return v }
+            const str = (n) => { const s = td.decode(u8.subarray(i, i + n)); i += n; return s }
+            const bin = (n) => { const v = u8.slice(i, i + n); i += n; return v }
+            const ext = (n) => {
+                const type = view.getInt8(i); i += 1
+                if (type === 0x0d && n === 8) {   // Pluto Date ext: epoch ms i64
+                    const ms = view.getBigInt64(i); i += 8
+                    return { __pluto_date_ms: ms.toString() }
+                }
+                const v = u8.slice(i, i + n); i += n
+                return { __ext: type, data: Array.from(v) }
+            }
+            const arr = (n) => { const a = new Array(n); for (let k = 0; k < n; k++) a[k] = read(); return a }
+            const map = (n) => { const m = {}; for (let k = 0; k < n; k++) { const key = read(); m[key] = read() } return m }
+            return read()
+        },
+        encode(value) {
+            const chunks = []
+            const te = new TextEncoder()
+            const enc = (v) => {
+                if (v === null || v === undefined) chunks.push(new Uint8Array([0xc0]))
+                else if (typeof v === "boolean") chunks.push(new Uint8Array([v ? 0xc3 : 0xc2]))
+                else if (typeof v === "number" && Number.isInteger(v)) encInt(v)
+                else if (typeof v === "number") { const b = new Uint8Array(9); b[0] = 0xcb; new DataView(b.buffer).setFloat64(1, v); chunks.push(b) }
+                else if (typeof v === "bigint") { const b = new Uint8Array(9); b[0] = 0xd3; new DataView(b.buffer).setBigInt64(1, v); chunks.push(b) }
+                else if (typeof v === "string") encStr(v)
+                else if (Array.isArray(v)) { encArrHdr(v.length); v.forEach(enc) }
+                else if (v instanceof Uint8Array) { encBinHdr(v.length); chunks.push(v) }
+                else { const keys = Object.keys(v); encMapHdr(keys.length); keys.forEach((k) => { encStr(k); enc(v[k]) }) }
+            }
+            const encInt = (v) => {
+                if (v >= 0 && v < 0x80) chunks.push(new Uint8Array([v]))
+                else if (v < 0 && v >= -32) chunks.push(new Uint8Array([0x100 + v]))
+                else { const b = new Uint8Array(9); b[0] = 0xd3; new DataView(b.buffer).setBigInt64(1, BigInt(v)); chunks.push(b) }
+            }
+            const encStr = (s) => {
+                const u = te.encode(s)
+                if (u.length < 32) chunks.push(new Uint8Array([0xa0 | u.length]))
+                else if (u.length < 0x100) chunks.push(new Uint8Array([0xd9, u.length]))
+                else { const b = new Uint8Array(3); b[0] = 0xda; new DataView(b.buffer).setUint16(1, u.length); chunks.push(b) }
+                chunks.push(u)
+            }
+            const encArrHdr = (n) => {
+                if (n < 16) chunks.push(new Uint8Array([0x90 | n]))
+                else { const b = new Uint8Array(3); b[0] = 0xdc; new DataView(b.buffer).setUint16(1, n); chunks.push(b) }
+            }
+            const encMapHdr = (n) => {
+                if (n < 16) chunks.push(new Uint8Array([0x80 | n]))
+                else { const b = new Uint8Array(3); b[0] = 0xde; new DataView(b.buffer).setUint16(1, n); chunks.push(b) }
+            }
+            const encBinHdr = (n) => {
+                if (n < 0x100) chunks.push(new Uint8Array([0xc4, n]))
+                else { const b = new Uint8Array(3); b[0] = 0xc5; new DataView(b.buffer).setUint16(1, n); chunks.push(b) }
+            }
+            enc(value)
+            const total = chunks.reduce((s, c) => s + c.length, 0)
+            const out = new Uint8Array(total)
+            let off = 0
+            for (const c of chunks) { out.set(c, off); off += c.length }
+            return out
+        },
+    }
+
+    const b64url_decode = (s) => {
+        const b64 = s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (s.length % 4)) % 4)
+        const bin = atob(b64)
+        const u8 = new Uint8Array(bin.length)
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i)
+        return u8
+    }
+
+    // ─── manifest + lazy per-group wasm loading ───
+    const raw_fetch = window.__snapshotFetchRouter
+        ? window.__snapshotFetchRouter.raw_fetch
+        : window.fetch
+    const orig_fetch = (...args) => raw_fetch.apply(window, args)
+    const install_fetch_router = (handler) => {
+        let router = window.__snapshotFetchRouter
+        if (!router) {
+            const handlers = new Set()
+            const dispatch = (resource, options) => {
+                const url = typeof resource === "string" ? resource : (resource?.href ?? resource?.url ?? "")
+                const active = Array.from(handlers).reverse()
+                for (const h of active) {
+                    const res = h(resource, options, url, orig_fetch)
+                    if (res !== null) return res
+                }
+                return raw_fetch.call(window, resource, options)
+            }
+            router = {
+                raw_fetch,
+                orig_fetch,
+                dispatch,
+                handlers,
+                add(h) {
+                    if (handlers.size === 0 && window.fetch !== dispatch) window.fetch = dispatch
+                    handlers.add(h)
+                },
+                remove(h) {
+                    handlers.delete(h)
+                    if (handlers.size === 0) {
+                        if (window.fetch === dispatch) window.fetch = raw_fetch
+                        if (window.__snapshotFetchRouter === router) delete window.__snapshotFetchRouter
+                    }
+                },
+            }
+            window.__snapshotFetchRouter = router
+        }
+        router.add(handler)
+        return () => router.remove(handler)
+    }
+
+    // Directory exports resolve files next to this script. Portable single-file
+    // exports install the same bytes in an explicit in-document JSON asset registry,
+    // avoiding every file:// fetch without maintaining a second runtime.
+    const read_embedded_assets = () => {
+        if (window.__snapshotEmbeddedAssets) return window.__snapshotEmbeddedAssets
+        const el = document.getElementById("snapshot-embedded-assets")
+        if (el && el.tagName === "SCRIPT" && el.type === "application/json") {
+            const files = JSON.parse(el.textContent || "{}")
+            const reg = Object.freeze({ files: Object.freeze(files) })
+            window.__snapshotEmbeddedAssets = reg
+            return reg
+        }
+        return null
+    }
+    const embedded_assets = read_embedded_assets()
+    const is_lean_export = root !== document || !!embedded_assets ||
+        !!(document.currentScript && document.currentScript.hasAttribute &&
+           document.currentScript.hasAttribute("data-therapy-rerun"))
+    const needs_fetch_hook = !is_lean_export || typeof window.pluto_slider_server_url === "string"
+    const assets_base = embedded_assets ? null : new URL(".", document.currentScript.src)
+    const embedded_bytes = (name) => {
+        const encoded = embedded_assets?.files?.[name]
+        if (typeof encoded !== "string") throw new Error(`embedded Snapshot asset missing: ${name}`)
+        const binary = atob(encoded)
+        const bytes = new Uint8Array(binary.length)
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+        return bytes
+    }
+    const embedded_text = (name) => {
+        const entry = embedded_assets?.files?.[name]
+        if (entry === undefined) throw new Error(`embedded Snapshot asset missing: ${name}`)
+        return typeof entry === "string" ? new TextDecoder().decode(embedded_bytes(name)) : JSON.stringify(entry)
+    }
+    const embedded_json = (name) => {
+        const entry = embedded_assets?.files?.[name]
+        if (entry === undefined) throw new Error(`embedded Snapshot asset missing: ${name}`)
+        return typeof entry === "string" ? JSON.parse(embedded_text(name)) : entry
+    }
+
+    let manifest_promise = null
+    const load_manifest = () => {
+        if (!manifest_promise) {
+            manifest_promise = (embedded_assets
+                ? Promise.resolve(embedded_json("islands.json"))
+                : orig_fetch(new URL("islands.json", assets_base)).then((r) => {
+                    if (!r.ok) throw new Error(`could not load islands.json: HTTP ${r.status}`)
+                    return r.json()
+                }))
+                .then((m) => {
+                    console.log(`🏝️ islands manifest: ${m.groups.length} group(s)`, m)
+                    m.groups.forEach((g, idx) => {
+                        g._idx = idx
+                        g._instance = null
+                        g._render_tail = Promise.resolve()
+                        g._last_bonds = undefined
+                        g._initial_key = JSON.stringify((g.bonds ?? []).map((b) => b.initial ?? null))
+                        g._activated = false
+                    })
+                    return m
+                })
+                .catch((e) => {
+                    manifest_promise = null
+                    throw e
+                })
+        }
+        return manifest_promise
+    }
+
+    // Shared font atlas (font dedup): when the manifest carries `fonts_url`, the
+    // Makie font atlas lives in ONE shared file (referenced by URL) instead of
+    // being inlined into every notebook or group. Fetch + parse it once, cached.
+    let shared_fonts_promise = null
+    const load_shared_fonts = (m) => {
+        if (!m || !m.fonts_url) return Promise.resolve([])
+        if (!shared_fonts_promise) {
+            shared_fonts_promise = (embedded_assets
+                ? Promise.resolve(embedded_json(m.fonts_url))
+                : orig_fetch(new URL(m.fonts_url, assets_base)).then((r) => {
+                    if (!r.ok) throw new Error(`could not load ${m.fonts_url}: HTTP ${r.status}`)
+                    return r.json()
+                }))
+                .catch((e) => {
+                    shared_fonts_promise = null
+                    throw e
+                })
+        }
+        return shared_fonts_promise
+    }
+
+    const load_group = (group) => {
+        if (!group._instance) {
+            const p = (async () => {
+                // builtins: WasmTarget emits wasm:js-string imports for string
+                // production (axis labels, string(::Complex/::Float64)).
+                const compile_options = { builtins: ['js-string'] }
+                const m = await load_manifest()
+                let mod
+                if (embedded_assets) {
+                    mod = await WebAssembly.compile(embedded_bytes(group.wasm), compile_options)
+                } else {
+                    const response = await orig_fetch(new URL(group.wasm, assets_base))
+                    if (!response.ok) throw new Error(`could not load ${group.wasm}: HTTP ${response.status}`)
+                    // compileStreaming is the fast path, but it deliberately rejects
+                    // responses without Content-Type: application/wasm. Small local
+                    // servers and some static hosts may label .wasm as generic
+                    // binary data. Retry through compile() on raw bytes.
+                    try {
+                        mod = await WebAssembly.compileStreaming(response.clone(), compile_options)
+                    } catch (stream_error) {
+                        try {
+                            mod = await WebAssembly.compile(await response.arrayBuffer(), compile_options)
+                        } catch (compile_error) {
+                            try { compile_error.cause ??= stream_error } catch {}
+                            throw compile_error
+                        }
+                    }
+                }
+                // canvas provider (E-004): groups with figure/image cells resolve
+                // canvas2d glue from group.canvas_glue or manifest.canvas_glue.
+                let canvas2d = null
+                const raw_glue = group.canvas_glue ??
+                    (group.cells?.some((c) => c.kind === "canvas") ? m.canvas_glue : null)
+                if (raw_glue) {
+                    const ctx_proxy = new Proxy({}, {
+                        get: (_, prop) => {
+                            const c = group._ctx
+                            const v = c ? c[prop] : undefined
+                            return typeof v === "function" ? v.bind(c) : v
+                        },
+                        set: (_, prop, val) => { const c = group._ctx; if (c) c[prop] = val; return true },
+                    })
+                    const factory = new Function(raw_glue + "\nreturn { canvas2d_imports, canvas2d_load_fonts: typeof canvas2d_load_fonts === 'function' ? canvas2d_load_fonts : null, create_back_buffer: typeof canvas2d_create_back_buffer === 'function' ? canvas2d_create_back_buffer : null, present_frame: typeof canvas2d_present_frame === 'function' ? canvas2d_present_frame : null };")()
+                    group._canvas_api = factory
+                    canvas2d = factory.canvas2d_imports(ctx_proxy)
+                    if (factory.canvas2d_load_fonts) {
+                        try {
+                            // fonts are inline (group.canvas_fonts) OR externalized to a
+                            // shared file (manifest.fonts_url) — the dedup path.
+                            const _fonts = group.canvas_fonts != null
+                                ? (typeof group.canvas_fonts === "string" ? JSON.parse(group.canvas_fonts) : group.canvas_fonts)
+                                : await load_shared_fonts(m)
+                            if (Array.isArray(_fonts) && _fonts.length > 0) {
+                                await factory.canvas2d_load_fonts(_fonts)
+                            }
+                        } catch (e) { console.warn("🏝️ canvas font load failed:", e) }
+                    }
+                }
+                const tape = createSnapshotTape()
+                const imports = {}
+                for (const imp of WebAssembly.Module.imports(mod)) {
+                    if (imp.module === "wasm:js-string") continue   // provided by builtins
+                    ;(imports[imp.module] ||= {})[imp.name] =
+                        imp.module === "snapshot_io" ? tape.imports[imp.name]
+                        : imp.module === "Math" ? Math[imp.name]
+                        : imp.module === "canvas2d" && canvas2d ? canvas2d[imp.name]
+                        : () => 0
+                }
+                const ex = (await WebAssembly.instantiate(mod, imports)).exports
+                console.log(`🏝️ island loaded: ${group.wasm} [${group.bonds.map((b) => b.name).join(", ")}]`)
+                return { ex, tape, canvas_api: group._canvas_api ?? null }
+            })().catch((e) => {
+                if (group._instance === p) group._instance = null
+                throw e
+            })
+            group._instance = p
+        }
+        return group._instance
+    }
+
+    // WasmTarget currently emits WasmGC modules that use the standardized
+    // JavaScript string builtins. A browser that predates those builtins can
+    // still move an ordinary HTML slider, but it cannot instantiate the
+    // adjacent island: the server-rendered output then appears "stuck". Keep
+    // this feature-based (the real module compile is the probe), not UA-based,
+    // and turn that otherwise cryptic CompileError into an actionable message.
+    const runtime_failure_message = (e) => {
+        const detail = (e && e.message) || String(e)
+        if (e instanceof WebAssembly.CompileError ||
+            /js-string|string builtins/i.test(detail)) {
+            return "this browser could not compile the WebAssembly island. " +
+                "Snapshot currently requires WebAssembly JavaScript string builtins " +
+                "(Chrome or Edge 130+, Firefox 134+, Safari 26.2+, or another browser with equivalent support). " +
+                "Update the browser and reload the page. Technical detail: " + detail
+        }
+        return "the compiled island threw while rendering in your browser: " + detail
+    }
+
+    const createSnapshotTape = () => {
+  const inI = [], inS = [], inL = [];
+  let pI = 0, pS = 0, pL = 0;
+  const outI = [], outS = [], outL = [];
+  let qI = 0, qS = 0, qL = 0;
+  const _td = new TextDecoder();
+  const reset = () => {
+    inI.length = 0; inS.length = 0; inL.length = 0;
+    pI = 0; pS = 0; pL = 0;
+    outI.length = 0; outS.length = 0; outL.length = 0;
+    qI = 0; qS = 0; qL = 0;
+  };
+  const pushTree = (d, t) => {
+    switch (d.k) {
+      case "int":
+      case "bits":
+      case "char":
+        inI.push(BigInt(t.x));
+        return;
+      case "str":
+        inS.push(typeof t.s === "string" ? t.s : _td.decode(Uint8Array.from(t.s)));
+        return;
+      case "vec":
+        inL.push(BigInt(t.a.length));
+        for (let i = 0; i < t.a.length; i++) pushTree(d.el, t.a[i]);
+        return;
+      case "mat":
+        inL.push(BigInt(t.r));
+        inL.push(BigInt(t.c));
+        for (let i = 0; i < t.a.length; i++) pushTree(d.el, t.a[i]);
+        return;
+      case "fields":
+        for (let i = 0; i < d.fs.length; i++) pushTree(d.fs[i].d, t.f[i]);
+        return;
+      default:
+        throw new Error("bad bridge desc kind " + d.k);
+    }
+  };
+  const readTree = (d) => {
+    switch (d.k) {
+      case "int":
+      case "bits":
+      case "char":
+        return { x: String(outI[qI++]) };
+      case "str":
+        return { s: outS[qS++] };
+      case "vec": {
+        const n = Number(outL[qL++]);
+        const a = new Array(n);
+        for (let i = 0; i < n; i++) a[i] = readTree(d.el);
+        return { a };
+      }
+      case "mat": {
+        const r = Number(outL[qL++]);
+        const c = Number(outL[qL++]);
+        const a = new Array(r * c);
+        for (let i = 0; i < r * c; i++) a[i] = readTree(d.el);
+        return { r, c, a };
+      }
+      case "fields": {
+        const f = new Array(d.fs.length);
+        for (let i = 0; i < d.fs.length; i++) f[i] = readTree(d.fs[i].d);
+        return { f };
+      }
+      default:
+        throw new Error("bad bridge desc kind " + d.k);
+    }
+  };
+  const readString = () => (qS < outS.length ? outS[qS++] : "");
+  const imports = {
+    in_i64: () => inI[pI++],
+    in_str: () => inS[pS++],
+    in_len: () => inL[pL++],
+    out_i64: (v) => { outI.push(v); },
+    out_str: (s) => { outS.push(s); },
+    out_len: (n) => { outL.push(n); },
+  };
+  return { reset, pushTree, readTree, readString, imports };
+};
+
+
+    // ─── Snapshot tape marshalling: JS value -> tagged tree -> snapshot_io tape ───
+    const _dv = new DataView(new ArrayBuffer(8))
+    const f64bits_of = (v) => {
+        _dv.setFloat64(0, Number(v))
+        return String(BigInt.asIntN(64, _dv.getBigUint64(0)))
+    }
+    const f32bits_of = (v) => {
+        _dv.setFloat32(0, Number(v))
+        return String(_dv.getUint32(0))
+    }
+    // runtime JS value (msgpack-decoded or manifest initial) -> tagged exact tree
+    const value_tree = (d, v) => {
+        switch (d.k) {
+            case "int": {
+                if (typeof v === "boolean") return { x: v ? "1" : "0" }
+                if (typeof v === "bigint") return { x: v.toString() }
+                if (typeof v === "number") return { x: Number.isFinite(v) ? String(Math.round(v)) : "0" }
+                if (v === null || v === undefined || v === "") return { x: "0" }
+                const n = Number(v)
+                return { x: Number.isFinite(n) ? String(Math.round(n)) : "0" }
+            }
+            case "bits": {
+                const nv = (v === null || v === undefined || v === "") ? NaN : Number(v)
+                return { x: d.w === 32 ? f32bits_of(nv) : f64bits_of(nv) }
+            }
+            case "char": return { x: String(typeof v === "string" ? v.codePointAt(0) : Number(v)) }
+            case "str": return { s: String(v) }
+            case "vec": return { a: (Array.isArray(v) ? v : []).map((x) => value_tree(d.el, x)) }
+            case "mat": {
+                if (v && typeof v === "object" && !Array.isArray(v) && Array.isArray(v.a)) {
+                    return { r: Number(v.r), c: Number(v.c), a: v.a.map((x) => value_tree(d.el, x)) }
+                }
+                const rows = Array.isArray(v) ? v : []
+                const r = rows.length
+                const c = r > 0 && Array.isArray(rows[0]) ? rows[0].length : 0
+                const flat = []
+                for (let i = 0; i < r; i++) {
+                    const row = Array.isArray(rows[i]) ? rows[i] : []
+                    for (let j = 0; j < c; j++) flat.push(value_tree(d.el, row[j]))
+                }
+                return { r, c, a: flat }
+            }
+            case "fields": {
+                if (v && v.__pluto_date_ms !== undefined) {
+                    // msgpack Date ext -> Julia DateTime: instant ms = epoch ms + UNIXEPOCH
+                    const jl = BigInt(v.__pluto_date_ms) + 62135683200000n
+                    const wrap = (dd) => dd.k === "int" ? { x: jl.toString() } : { f: [wrap(dd.fs[0].d)] }
+                    return wrap(d)
+                }
+                if (Array.isArray(v) && v.length !== d.fs.length) {
+                    throw new Error("bond field arity mismatch: got array of length " + v.length + ", expected " + d.fs.length)
+                }
+                const vals = Array.isArray(v)
+                    ? v
+                    : d.names
+                    ? d.names.map((n) => v?.[n])
+                    : Object.values(v ?? {})
+                return { f: d.fs.map((fd, i) => value_tree(fd.d, vals[i])) }
+            }
+            default: throw new Error("bad desc kind " + d.k)
+        }
+    }
+    // pluto_tree_body — replicate PlutoRunner's tree_data format for vector
+// values, from a bridge-walked tagged tree. Shared verbatim between the
+// browser shim and the export-time verify/oracle Node scripts, so the body
+// that ships is byte-for-byte the body that was verified against native.
+//
+// Format (PlutoRunner tree viewer.jl): { prefix, prefix_short, objectid,
+// type: "Array", elements: [[i, [leaf_body, mime]], ..., "more"?, ...] }
+// with limit 30 at depth 0 (all if length ≤ 36, else first 20 + "more" +
+// last 10), halved-ish per depth: limit(depth) = 30 ÷ (1 + 2·depth).
+const _TREE_DV = new DataView(new ArrayBuffer(8))
+const _julia_float_str = (bitsStr) => {
+    _TREE_DV.setBigUint64(0, BigInt.asUintN(64, BigInt(bitsStr)))
+    const v = _TREE_DV.getFloat64(0)
+    if (Number.isNaN(v)) return "NaN"
+    if (v === Infinity) return "Inf"
+    if (v === -Infinity) return "-Inf"
+    if (Object.is(v, -0)) return "-0.0"
+    const a = Math.abs(v)
+    let s = (v !== 0 && (a < 1e-4 || a >= 1e6)) ? v.toExponential() : String(v)
+    if (s.includes("e")) {
+        s = s.replace("e+", "e")
+        if (!s.split("e")[0].includes(".")) s = s.replace("e", ".0e")
+        return s
+    }
+    if (!s.includes(".")) s += ".0"
+    return s
+}
+const _tree_leaf = (d, t) => {
+    if (d.k === "fields" && d.leaf === "datetime") return _datetime_str(d, t)
+    switch (d.k) {
+        case "int":
+            if (d.w === 1) return t.x === "1" || t.x === "true" ? "true" : "false"
+            if (d.signed === false) {
+                const w = d.w ?? 64
+                return "0x" + BigInt.asUintN(w, BigInt(t.x)).toString(16).padStart(w >> 2, "0")
+            }
+            return t.x
+        case "bits": return _julia_float_str(t.x)
+        case "char": return "'" + String.fromCodePoint(Number(t.x)) + "'"
+        case "str": return JSON.stringify(typeof t.s === "string" ? t.s : new TextDecoder().decode(Uint8Array.from(t.s)))
+        default: throw new Error("tree leaf unsupported: " + d.k)
+    }
+}
+const _tree_limit = (depth) => Math.floor(30 / (1 + 2 * depth))
+const _datetime_str = (d, t) => {
+    // unwrap nested single-field ints to the instant ms, convert to Julia print
+    let dd = d, tt = t
+    while (dd.k !== "int") { dd = dd.fs[0].d; tt = tt.f[0] }
+    const ms = BigInt(tt.x) - 62135683200000n   // → unix epoch ms
+    const iso = new Date(Number(ms)).toISOString()
+    return iso.endsWith(".000Z") ? iso.slice(0, -5) : iso.slice(0, -1)
+}
+const pluto_tree_body = (d, t, depth = 0) => {
+    if (d.k === "fields" && d.leaf === "datetime") {
+        throw new Error("datetime is a leaf — handled by _tree_leaf")
+    }
+    if (d.k === "fields") {
+        // Tuple / NamedTuple: no prefix, no truncation (PlutoRunner tree_data)
+        const fchild = (fd, ft) =>
+            (fd.k === "vec" || fd.k === "fields") && fd.leaf !== "datetime"
+                ? [pluto_tree_body(fd, ft, depth + 1), "application/vnd.pluto.tree+object"]
+                : [_tree_leaf(fd, ft), "text/plain"]
+        const elements = d.fs.map((fd, i) => [
+            d.tt === "NamedTuple" ? d.names[i] : i + 1,
+            fchild(fd.d, t.f[i]),
+        ])
+        return {
+            objectid: Math.floor(Math.random() * 2 ** 48).toString(16),
+            type: d.tt ?? "Tuple",
+            elements: elements,
+        }
+    }
+    if (d.k !== "vec") throw new Error("tree body root must be vec")
+    const child = (ct) =>
+        (d.el.k === "vec" || d.el.k === "fields") && d.el.leaf !== "datetime"
+            ? [pluto_tree_body(d.el, ct, depth + 1), "application/vnd.pluto.tree+object"]
+            : [_tree_leaf(d.el, ct), "text/plain"]
+    const n = t.a.length
+    const limit = Math.max(_tree_limit(depth), 0)
+    let elements
+    if (n <= Math.floor((limit * 6) / 5)) {
+        elements = t.a.map((ct, i) => [i + 1, child(ct)])
+    } else {
+        const fromEnd = limit > 20 ? 10 : limit > 1 ? 1 : 0
+        elements = []
+        for (let i = 0; i < limit - fromEnd; i++) elements.push([i + 1, child(t.a[i])])
+        elements.push("more")
+        for (let i = n - fromEnd; i < n; i++) elements.push([i + 1, child(t.a[i])])
+    }
+    return {
+        prefix: d.prefix ?? "Any",
+        prefix_short: d.prefix_short ?? "",
+        objectid: Math.floor(Math.random() * 2 ** 48).toString(16),
+        type: "Array",
+        elements: elements,
+    }
+}
+
+
+    // Tagged tree -> readable HTML string (for the lean __pi_renderAll path,
+    // which sets innerHTML; the legacy Pluto path keeps the object tree via mime).
+    const _esc_tree = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    const _decode_str = (s) => {
+        if (typeof s === "string") return s
+        try { return new TextDecoder().decode(new Uint8Array(s)) }
+        catch (e) { return String.fromCharCode.apply(null, s) }
+    }
+    // Emit Pluto's OWN tree DOM (pluto-tree / pluto-tree-items.<kind> / p-r / p-k /
+    // p-v) so frontend/treeview.css (ported verbatim into pluto-output.css) styles
+    // it 1-1.
+    const _tree_pluto = (kind, items) => {
+        let rows = ""
+        items.forEach((el, i) => {
+            rows += "<p-r><p-k>" + (i + 1) + "</p-k><p-v>" + tree_to_html(el) + "</p-v></p-r>"
+        })
+        return '<pluto-tree class="collapsed ' + kind + '">' +
+               "<pluto-tree-prefix></pluto-tree-prefix>" +
+               '<pluto-tree-items class="' + kind + '">' + rows + "</pluto-tree-items></pluto-tree>"
+    }
+    const _tree_body_to_html = (b) => {
+        if (b == null) return ""
+        if (typeof b === "string") return _esc_tree(b)
+        if (typeof b === "object" && Array.isArray(b.elements)) {
+            const kind = _esc_tree(b.type ?? "Array")
+            const plong = _esc_tree(b.prefix ?? "")
+            const pshort = _esc_tree(b.prefix_short ?? "")
+            const prefix_html = (plong || pshort)
+                ? '<pluto-tree-prefix><span class="long">' + plong + '</span><span class="short">' + pshort + '</span></pluto-tree-prefix>'
+                : "<pluto-tree-prefix></pluto-tree-prefix>"
+            let rows = ""
+            for (const el of b.elements) {
+                if (el === "more") {
+                    rows += '<pluto-tree-more class="disabled"></pluto-tree-more>'
+                    continue
+                }
+                if (!Array.isArray(el) || el.length < 2) continue
+                const k = el[0]
+                const inner = el[1]
+                const cbody = Array.isArray(inner) && inner.length >= 1 ? inner[0] : inner
+                const cmime = Array.isArray(inner) && inner.length >= 2 ? inner[1] : "text/plain"
+                const vhtml = (cmime === "application/vnd.pluto.tree+object" || (cbody && typeof cbody === "object" && Array.isArray(cbody.elements)))
+                    ? _tree_body_to_html(cbody)
+                    : _esc_tree(cbody)
+                rows += "<p-r><p-k>" + _esc_tree(k) + "</p-k><p-v>" + vhtml + "</p-v></p-r>"
+            }
+            return '<pluto-tree class="collapsed ' + kind + '">' +
+                   prefix_html +
+                   '<pluto-tree-items class="' + kind + '">' + rows + "</pluto-tree-items></pluto-tree>"
+        }
+        return _esc_tree(String(b))
+    }
+    const tree_to_html = (t, desc = null) => {
+        if (t == null) return ""
+        if (desc != null) {
+            if ((desc.k === "vec" || desc.k === "fields") && desc.leaf !== "datetime") {
+                return _tree_body_to_html(pluto_tree_body(desc, t))
+            }
+            return _esc_tree(_tree_leaf(desc, t))
+        }
+        if ("x" in t) return _esc_tree(t.x)
+        if ("s" in t) return '"' + _esc_tree(_decode_str(t.s)) + '"'
+        if ("a" in t) return _tree_pluto("Array", t.a)
+        if ("f" in t) return _tree_pluto("Tuple", t.f)
+        return _esc_tree(String(t))
+    }
+
+    const msgpack_response = (u8) =>
+        new Response(u8, { status: 200, headers: { "Content-Type": "application/msgpack" } })
+
+    // ─── the local slider "server" (hybrid: non-island groups fall through) ───
+    const handle_bondconnections = async (passthrough) => {
+        const m = await load_manifest()
+        // full graph (manifest.bond_graph covers fallback groups too)
+        const graph = { ...(m.bond_graph ?? {}) }
+        for (const g of m.groups) {
+            const names = g.bonds.map((b) => b.name)
+            for (const name of names) graph[name] = names
+        }
+        return msgpack_response(mp.encode(graph))
+    }
+
+    // ─── shared render core ───
+    // Run a group's cells with bond values from `get_raw(name)` and return
+    // [{id, kind, body}]. Used by BOTH the Pluto staterequest path and the lean
+    // Therapy __pi_renderAll path -> one marshalling implementation, no drift.
+    const render_group_cells = (group, get_raw) => {
+      // Serialize every invocation so overlapping input events can never
+      // interleave the tape or redirect canvas draws into another frame's context.
+      const run = group._render_tail.catch(() => {}).then(async () => {
+        const { ex, tape, canvas_api } = await load_group(group)
+        const deep_eq = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+        const bond_trees = group.bonds.map((b) => {
+            let v = get_raw(b.name)
+            if (v !== undefined && b.transform) {
+                const hit = b.transform.find((pair) => deep_eq(pair[0], v))
+                if (hit) v = hit[1]
+            }
+            return { desc: b.desc, tree: value_tree(b.desc, v ?? b.initial) }
+        })
+        const load_args = () => {
+            tape.reset()
+            for (let i = 0; i < bond_trees.length; i++) {
+                tape.pushTree(bond_trees[i].desc, bond_trees[i].tree)
+            }
+        }
+        // Render a complete frame into a detached back buffer. Presentation is a
+        // separate operation: lean pages copy this buffer into a permanently
+        // mounted canvas on the next animation frame. No PNG encode or DOM swap.
+        const render_canvas = (cell) => {
+            const w = Number(cell.desc?.w ?? 640), h = Number(cell.desc?.h ?? 480)
+            const cv = canvas_api?.create_back_buffer
+                ? canvas_api.create_back_buffer(w, h)
+                : typeof OffscreenCanvas === "function"
+                  ? new OffscreenCanvas(w, h)
+                  : document.createElement("canvas")
+            cv.width = w
+            cv.height = h
+            group._ctx = cv.getContext("2d")
+            load_args()
+            try { ex[cell.fn]() } finally { group._ctx = null }
+            return { frame: cv, w, h, present_frame: canvas_api?.present_frame ?? null }
+        }
+        return group.cells.map((cell) => {
+            try {
+                if (cell.kind === "tree") {
+                    load_args()
+                    ex[cell.fn]()
+                    const walked = tape.readTree(cell.desc)
+                    const body = pluto_tree_body(cell.desc, walked)
+                    return { id: cell.id, kind: cell.kind, body, html: _tree_body_to_html(body) }
+                }
+                if (cell.kind === "canvas")
+                    return { id: cell.id, kind: cell.kind, ...render_canvas(cell) }
+                load_args()
+                ex[cell.fn]()
+                const s = tape.readString()
+                return { id: cell.id, kind: cell.kind, body: s, html: s }
+            } catch (err) {
+                group._ctx = null
+                return { id: cell.id, kind: cell.kind, group, error: err }
+            }
+        })
+      })
+      group._render_tail = run.then(() => undefined, () => undefined)
+      return run
+    }
+
+    // The classic Pluto staterequest protocol can only carry serialized HTML.
+    // Keep that compatibility path isolated; the lean/static runtime below never
+    // encodes frames and therefore never replaces its visible canvas.
+    const legacy_canvas_html = (cell) => {
+        const cv = document.createElement("canvas")
+        cv.width = cell.w
+        cv.height = cell.h
+        cv.getContext("2d").drawImage(cell.frame, 0, 0)
+        return `<img class="wasmmakie-island" width="${cell.w}" height="${cell.h}" src="${cv.toDataURL()}">`
+    }
+
+    const handle_staterequest = async (bonds_u8, passthrough) => {
+        const m = await load_manifest()
+        const bonds = mp.decode(bonds_u8)
+        const sent = Object.keys(bonds)
+        const group = m.groups.find((g) => g.bonds.some((b) => sent.includes(b.name)))
+        if (!group) {
+            // not an island group — let the precomputed staterequest files /
+            // live slider server (if any) answer over the network
+            console.log("🏝️ staterequest passthrough (fallback group):", sent)
+            return passthrough()
+        }
+        console.log("🏝️ staterequest served by wasm island:", bonds)
+        const cells = await render_group_cells(group, (name) => bonds[name]?.value)
+        // Patch shape mirrors a real PSS staterequest response exactly
+        // (run_bonds_get_patches → Firebasey.diff): body + output.last_run_timestamp
+        // (which CellOutput uses to invalidate) + persist_js_state + logs + runtime.
+        const patches = []
+        for (const cell of cells) {
+            const body = cell.error
+                ? `<div class="markdown ${WARN_CLASS}"><div class="snap-card"><p class="snap-card-title">Runtime error</p><div class="snap-why">${_esc_tree(runtime_failure_message(cell.error))}</div></div></div>`
+                : cell.kind === "canvas" ? legacy_canvas_html(cell) : cell.body
+            patches.push({ op: "replace", path: ["cell_results", cell.id, "logs"], value: [] })
+            patches.push({ op: "replace", path: ["cell_results", cell.id, "output", "body"], value: body })
+            patches.push({ op: "replace", path: ["cell_results", cell.id, "output", "persist_js_state"], value: true })
+            patches.push({ op: "replace", path: ["cell_results", cell.id, "output", "last_run_timestamp"], value: Date.now() / 1000 })
+            patches.push({ op: "replace", path: ["cell_results", cell.id, "runtime"], value: 1000 })
+        }
+        return msgpack_response(mp.encode({ patches }))
+    }
+
+    // ─── lean Therapy runtime: drive islands directly from HTML inputs ───
+    // ─── lean-page frame scheduler ───
+    // One stable visible canvas per cell, detached back buffers, and one atomic
+    // presentation phase per browser frame. Rapid slider events coalesce to the
+    // newest complete bond snapshot; obsolete renders are discarded, never shown.
+    let lean_seq = 0
+    let lean_latest = {}
+    let lean_running = false
+    let lean_scheduled = false
+    let lean_raf_id = null
+    let lean_waiters = []
+    let lazy_observer = null
+    let lazy_target_groups = null
+    const find_bond_els = (name) => Array.from(root.querySelectorAll("bond[def]")).filter((el) => el.getAttribute("def") === name)
+    const is_near_viewport = (el, margin) => {
+        if (!el || !el.getBoundingClientRect) return true
+        const r = el.getBoundingClientRect()
+        if (r.width === 0 && r.height === 0 && r.top === 0 && r.bottom === 0) return false
+        const vh = window.innerHeight || document.documentElement.clientHeight || 800
+        return r.top <= vh + margin && r.bottom >= -margin
+    }
+    const ensure_lazy_observer = (m) => {
+        if (lazy_observer || !m?.groups?.length) return
+        if (typeof IntersectionObserver !== "function") {
+            m.groups.forEach((g) => { g._activated = true })
+            return
+        }
+        lazy_target_groups = new WeakMap()
+        lazy_observer = new IntersectionObserver((entries) => {
+            let activated_any = false
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue
+                const list = lazy_target_groups?.get(entry.target) ?? []
+                for (const g of list) {
+                    if (!g._activated) {
+                        g._activated = true
+                        activated_any = true
+                    }
+                }
+                lazy_observer?.unobserve(entry.target)
+            }
+            if (activated_any && !runtime.disposed) schedule_lean_render()
+        }, { rootMargin: "300px 0px" })
+        for (const g of m.groups) {
+            const targets = []
+            for (const c of g.cells ?? []) {
+                const mount = find_mount(c.id)
+                if (mount) {
+                    targets.push(mount)
+                    if (mount.parentElement) targets.push(mount.parentElement)
+                }
+            }
+            for (const b of g.bonds ?? []) {
+                for (const el of find_bond_els(b.name)) targets.push(el)
+            }
+            if (!targets.length) {
+                g._activated = true
+                continue
+            }
+            for (const el of targets) {
+                if (is_near_viewport(el, 300)) g._activated = true
+                const list = lazy_target_groups.get(el) ?? []
+                if (!list.includes(g)) list.push(g)
+                lazy_target_groups.set(el, list)
+                lazy_observer.observe(el)
+            }
+        }
+    }
+    const group_bond_key = (group, values) =>
+        JSON.stringify((group.bonds ?? []).map((b) => {
+            const v = values?.[b.name]
+            return v === undefined ? (b.initial ?? null) : v
+        }))
+
+    const on_animation_frame = (f) => new Promise((resolve) =>
+        requestAnimationFrame(() => {
+            if (!runtime.disposed) f()
+            resolve()
+        }))
+
+    const clear_mount_warnings = (mount) => {
+        if (!mount) return
+        mount.querySelectorAll("." + WARN_CLASS).forEach((w) => w.remove())
+    }
+
+    const present_canvas = (cell, mount, seq) => {
+        clear_mount_warnings(mount)
+        let front = mount.querySelector("canvas.wasmmakie-island, canvas")
+        if (!front) {
+            front = document.createElement("canvas")
+            mount.replaceChildren(front)
+        }
+        front.classList.add("wasmmakie-island")
+        if (front.width !== cell.w) front.width = cell.w
+        if (front.height !== cell.h) front.height = cell.h
+        if (cell.present_frame) {
+            cell.present_frame(front, cell.frame, cell.w, cell.h, seq)
+        } else {
+            const ctx = front.getContext("2d")
+            ctx.setTransform(1, 0, 0, 1, 0, 0)
+            ctx.clearRect(0, 0, cell.w, cell.h)
+            ctx.drawImage(cell.frame, 0, 0)
+            front.dataset.wasmmakieDone = "1"
+            front.dataset.wasmmakieFrame = String(seq)
+            // Older exported notebooks may embed WasmMakie glue from before
+            // canvas2d_present_frame existed. The compatibility presenter must
+            // expose the same observable commit contract as the canonical
+            // provider so coalescing remains measurable and testable.
+            front.dataset.wasmmakiePresentation = String(
+                Number(front.dataset.wasmmakiePresentation || 0) + 1)
+        }
+    }
+
+    const show_cell_failure = (cell_id, group, e) => {
+        const mount = find_mount(cell_id)
+        if (!mount) return
+        clear_mount_warnings(mount)
+        const norm_group = group ? {
+            bonds: (group.bonds ?? []).map((b) => typeof b === "string" ? b : b.name),
+            arg_types: group.arg_types,
+        } : null
+        mount.prepend(warning_node({
+            id: cell_id,
+            reasons: [],
+            diag: { kind: "runtime", construct: runtime_failure_message(e) },
+        }, norm_group))
+    }
+
+    const show_runtime_failure = (group, e) => {
+        console.warn("🏝️ island render failed:", e)
+        for (const cell of group.cells ?? []) {
+            show_cell_failure(cell.id, group, e)
+        }
+    }
+
+    const schedule_lean_render = () => {
+        if (runtime.disposed || lean_scheduled || lean_running) return
+        lean_scheduled = true
+        lean_raf_id = requestAnimationFrame(() => {
+            lean_raf_id = null
+            if (!runtime.disposed) run_lean_render()
+        })
+    }
+
+    const run_lean_render = async () => {
+        lean_scheduled = false
+        if (runtime.disposed || lean_running) return
+        lean_running = true
+        const seq = lean_seq
+        const snapshot = lean_latest
+        const values = snapshot.values
+        const dirty_bond = snapshot.dirtyBond
+        const rendered = []
+        const failures = []
+        const committed = []
+        let fatal = null
+        try {
+            const m = await load_manifest()
+            ensure_lazy_observer(m)
+            for (const group of m.groups) {
+                if (dirty_bond && (group.bonds ?? []).some((b) => b.name === dirty_bond)) {
+                    group._activated = true
+                }
+                const key = group_bond_key(group, values)
+                if (!group._activated && key !== group._initial_key) {
+                    group._activated = true
+                }
+                if (!group._activated || key === group._last_bonds) continue
+                try {
+                    const cells = await render_group_cells(group, (name) => values[name])
+                    rendered.push(...cells)
+                    committed.push([group, key])
+                } catch (e) {
+                    failures.push([group, e])
+                }
+            }
+            // A newer input arrived while wasm was drawing, or runtime disposed.
+            // Keep the old visible frame intact and discard obsolete back buffers.
+            if (!runtime.disposed && seq === lean_seq) {
+                await on_animation_frame(() => {
+                    for (const [group, key] of committed) group._last_bonds = key
+                    for (const c of rendered) {
+                        const mount = find_mount(c.id)
+                        if (!mount) continue
+                        if (c.error) {
+                            console.warn("🏝️ cell render failed:", c.id, c.error)
+                            show_cell_failure(c.id, c.group, c.error)
+                        } else if (c.kind === "canvas") {
+                            present_canvas(c, mount, seq)
+                        } else {
+                            clear_mount_warnings(mount)
+                            mount.innerHTML = c.html ?? c.body
+                        }
+                    }
+                    for (const [group, e] of failures) show_runtime_failure(group, e)
+                })
+                const done = lean_waiters.filter((w) => w.seq <= seq)
+                lean_waiters = lean_waiters.filter((w) => w.seq > seq)
+                done.forEach((w) => w.resolve())
+            }
+        } catch (e) {
+            fatal = e
+            console.warn("🏝️ island scheduler failed:", e)
+        } finally {
+            lean_running = false
+            if (runtime.disposed) {
+                lean_waiters.splice(0).forEach((w) => w.resolve())
+            } else if (fatal && seq === lean_seq) {
+                const done = lean_waiters.filter((w) => w.seq <= seq)
+                lean_waiters = lean_waiters.filter((w) => w.seq > seq)
+                done.forEach((w) => w.reject(fatal))
+            } else if (seq !== lean_seq) schedule_lean_render()
+        }
+    }
+
+    // The lean exported page calls this with a complete bond snapshot. The
+    // returned promise resolves when that snapshot—or a newer superseding one—
+    // has been presented, preserving the existing host contract.
+    const render_all = (bondValues, dirtyBond = null) => {
+        if (runtime.disposed) return Promise.resolve()
+        lean_latest = { values: bondValues, dirtyBond }
+        const seq = ++lean_seq
+        const promise = new Promise((resolve, reject) => lean_waiters.push({ seq, resolve, reject }))
+        schedule_lean_render()
+        return promise
+    }
+
+    if (root !== document) root.__pi_renderAll = render_all
+    window.__pi_renderAll = render_all
+
+    let uninstall_fetch = null
+    if (needs_fetch_hook) {
+        const fetch_handler = (resource, options, url, passthrough_orig) => {
+            const passthrough = () => passthrough_orig(resource, options)
+            const wrap = (p) => p.catch((e) => { console.error("🏝️ shim error, passing through:", e); return passthrough() })
+            const m_get = url.match(/staterequest\/[^/]+\/([^/?]+)/)
+            if (m_get) return wrap(handle_staterequest(b64url_decode(m_get[1]), passthrough))
+            if (/staterequest\/[^/]+\/?(\?|$)/.test(url) && options?.method === "POST")
+                return wrap(handle_staterequest(new Uint8Array(options.body), passthrough))
+            if (/bondconnections\/[^/]+\/?$/.test(url)) return wrap(handle_bondconnections(passthrough))
+            return null
+        }
+        uninstall_fetch = install_fetch_router(fetch_handler)
+    }
+
+    // ─── fallback-warning chrome ───
+    // Cells that are part of a @bind group but did NOT make it into a wasm
+    // island get a Pluto-native admonition (the `!!! warning` styling that
+    // Pluto's own CSS already ships), with the precise compile/oracle reasons
+    // in an expander. Driven by report.json; gated by manifest.fallback_warnings
+    // (hybrid setups with a live/precompute backend disable it — those cells
+    // ARE interactive, just not via wasm).
+    const WARN_CLASS = "pss-island-fallback-warning"
+    const DISABLED_BOND_CLASS = "pss-island-fallback-bond"
+
+    // Token-themed card styles: DaisyUI --color-* variables (shipped by the export
+    // head) with plain fallbacks so the classic Pluto export renders fine too.
+    const CARD_CSS = `
+    .${WARN_CLASS} .snap-card{border:1px solid color-mix(in srgb, var(--color-warning,#f59e0b) 45%, transparent);
+      border-left:4px solid var(--color-warning,#f59e0b);border-radius:.55rem;
+      background:color-mix(in srgb, var(--color-warning,#f59e0b) 7%, var(--color-base-100,#fff));
+      color:var(--color-base-content,#1f2937);padding:.8rem 1rem;margin:.45rem 0;font-size:.86em;line-height:1.45}
+    .${WARN_CLASS} .snap-card-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:0 0 .45rem}
+    .${WARN_CLASS} .snap-card-title{font-weight:700;display:flex;align-items:center;gap:.45rem;margin:0}
+    .${WARN_CLASS} .snap-origin-badge{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;
+      padding:.14rem .55rem;font-family:ui-monospace,monospace;font-size:.8em;font-weight:600;
+      color:var(--color-base-content,#1f2937);
+      background:color-mix(in srgb, var(--color-warning,#f59e0b) 18%, var(--color-base-100,#fff));
+      border:1px solid color-mix(in srgb, var(--color-warning,#f59e0b) 45%, transparent)}
+    .${WARN_CLASS} .snap-origin-badge.is-link{cursor:pointer;
+      color:color-mix(in srgb, var(--color-primary,#3b82f6) 70%, var(--color-base-content,#1f2937));
+      background:color-mix(in srgb, var(--color-primary,#3b82f6) 14%, var(--color-base-100,#fff));
+      border-color:color-mix(in srgb, var(--color-primary,#3b82f6) 42%, transparent)}
+    .${WARN_CLASS} .snap-origin-badge.is-link:hover{text-decoration:underline}
+    .${WARN_CLASS} .snap-meta{margin:0 0 .45rem;font-size:.93em}
+    .${WARN_CLASS} .snap-chip{display:inline-block;border-radius:.35rem;padding:.05rem .45rem;margin:0 .2rem .2rem 0;
+      font-family:ui-monospace,monospace;font-size:.85em;
+      background:color-mix(in srgb, var(--color-primary,#3b82f6) 12%, var(--color-base-100,#fff));
+      border:1px solid color-mix(in srgb, var(--color-primary,#3b82f6) 30%, transparent)}
+    .${WARN_CLASS} .snap-headline{font-weight:650;margin:.3rem 0 .25rem;font-size:.98em}
+    .${WARN_CLASS} .snap-headline code{font-family:ui-monospace,monospace;font-size:.94em;
+      padding:.05rem .32rem;border-radius:.3rem;
+      background:color-mix(in srgb, var(--color-base-content,#1f2937) 9%, transparent)}
+    .${WARN_CLASS} .snap-why{margin:.3rem 0 .45rem;padding:.45rem .65rem;border-radius:.4rem;
+      background:var(--color-base-200,#f4f4f5);font-family:ui-monospace,monospace;font-size:.88em;
+      white-space:pre-wrap;overflow-x:auto}
+    .${WARN_CLASS} .snap-preview{margin:.45rem 0;border-radius:.45rem;overflow:hidden;
+      border:1px solid color-mix(in srgb, var(--color-base-content,#1f2937) 14%, transparent);
+      background:var(--color-base-200,#f4f4f5)}
+    .${WARN_CLASS} .snap-preview.is-clickable{cursor:pointer}
+    .${WARN_CLASS} .snap-preview.is-clickable:hover{border-color:color-mix(in srgb, var(--color-primary,#3b82f6) 50%, transparent)}
+    .${WARN_CLASS} .snap-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+      padding:.28rem .6rem;font-size:.8em;font-weight:600;
+      background:color-mix(in srgb, var(--color-base-content,#1f2937) 6%, var(--color-base-200,#f4f4f5));
+      border-bottom:1px solid color-mix(in srgb, var(--color-base-content,#1f2937) 10%, transparent)}
+    .${WARN_CLASS} .snap-preview-jump{color:color-mix(in srgb, var(--color-primary,#3b82f6) 70%, var(--color-base-content,#1f2937));font-weight:600}
+    .${WARN_CLASS} .snap-preview-lines{margin:0;padding:.3rem 0;font-family:ui-monospace,monospace;font-size:.84em;line-height:1.45;tab-size:4;overflow-x:auto}
+    .${WARN_CLASS} .snap-preview-row{display:flex;align-items:baseline;padding:0 .65rem;white-space:pre}
+    .${WARN_CLASS} .snap-preview-row.is-active{background:color-mix(in srgb, var(--color-warning,#f59e0b) 22%, transparent);
+      box-shadow:inset 3px 0 0 var(--color-warning,#f59e0b);font-weight:600}
+    .${WARN_CLASS} .snap-preview-ln{display:inline-block;min-width:2.1rem;padding-right:.65rem;
+      text-align:right;user-select:none;opacity:.55}
+    .${WARN_CLASS} .snap-preview-row.is-active .snap-preview-ln{opacity:.95}
+    .${WARN_CLASS} .snap-section-label{font-size:.78em;font-weight:700;text-transform:uppercase;
+      letter-spacing:.04em;opacity:.7;margin:.5rem 0 .2rem}
+    .${WARN_CLASS} .snap-stack{list-style:none;margin:0 0 .45rem;padding:0;font-family:ui-monospace,monospace;font-size:.84em}
+    .${WARN_CLASS} .snap-stack li{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap;padding:.12rem 0}
+    .${WARN_CLASS} .snap-stack-idx{opacity:.55;min-width:1.4rem}
+    .${WARN_CLASS} .snap-stack-fn{font-weight:600}
+    .${WARN_CLASS} .snap-stack-loc{opacity:.82}
+    .${WARN_CLASS} .snap-stack-loc.is-link{cursor:pointer;color:color-mix(in srgb, var(--color-primary,#3b82f6) 70%, var(--color-base-content,#1f2937));text-decoration:underline dotted;opacity:1}
+    .${WARN_CLASS} .snap-prov{margin:0 0 .45rem;padding-left:1.1rem;font-family:ui-monospace,monospace;font-size:.81em;opacity:.88}
+    .${WARN_CLASS} .snap-prov li{margin:.12rem 0}
+    .${WARN_CLASS} .snap-hint{margin:.45rem 0;padding:.45rem .65rem;border-radius:.4rem;font-size:.9em;
+      background:color-mix(in srgb, var(--color-primary,#3b82f6) 8%, var(--color-base-100,#fff));
+      border:1px solid color-mix(in srgb, var(--color-primary,#3b82f6) 24%, transparent)}
+    .${WARN_CLASS} .snap-hint strong{font-weight:700}
+    .${WARN_CLASS} .snap-loc-link{cursor:pointer;text-decoration:underline dotted;color:color-mix(in srgb, var(--color-primary,#3b82f6) 70%, var(--color-base-content,#1f2937))}
+    .${WARN_CLASS} .snap-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.55rem}
+    .${WARN_CLASS} .snap-btn{cursor:pointer;border-radius:.4rem;padding:.28rem .72rem;font-size:.88em;font-weight:600;
+      border:1px solid color-mix(in srgb, var(--color-base-content,#1f2937) 25%, transparent);
+      background:var(--color-base-100,#fff);color:var(--color-base-content,#1f2937)}
+    .${WARN_CLASS} .snap-btn:hover{background:var(--color-base-200,#f4f4f5)}
+    .${WARN_CLASS} details{margin-top:.5rem}
+    .${WARN_CLASS} summary{cursor:pointer;font-size:.88em;opacity:.8}
+    .${WARN_CLASS} pre{font-size:.78em;white-space:pre-wrap;overflow-x:auto;opacity:.9;margin:.35rem 0 0}`
+    const BOND_CSS = `
+    bond.${DISABLED_BOND_CLASS}{opacity:.72;pointer-events:none;user-select:none}
+    bond.${DISABLED_BOND_CLASS} input,
+    bond.${DISABLED_BOND_CLASS} select,
+    bond.${DISABLED_BOND_CLASS} textarea,
+    bond.${DISABLED_BOND_CLASS} button{cursor:not-allowed}
+    .pss-island-fallback-bond-status{display:inline-block;
+      margin-left:.55rem;padding:.12rem .45rem;border-radius:999px;font-size:.72rem;font-weight:700;
+      letter-spacing:.02em;color:var(--color-base-content,#1f2937);
+      background:color-mix(in srgb,var(--color-warning,#f59e0b) 14%,var(--color-base-100,#fff));
+      border:1px solid color-mix(in srgb,var(--color-warning,#f59e0b) 38%,transparent)}`
+    const ensure_card_css = () => {
+        if (document.getElementById("snapshot-card-css")) return
+        const st = document.createElement("style")
+        st.id = "snapshot-card-css"
+        st.textContent = CARD_CSS + BOND_CSS
+        document.head.append(st)
+    }
+
+    // Strip sandbox-module gensyms and internal wrapper names from diagnostic text.
+    const clean_diag_text = (s) =>
+        (s ?? "")
+            .replace(/(?:Main\.)?var"##(?:Snapshot|PlutoIsland)Compile#\d+"\./g, "")
+            .replace(/\b_snap_(?:probe|cell)_\d+\b/g, "<cell>")
+
+    const is_anon_func_name = (fn) => {
+        if (!fn) return true
+        const s = String(fn).trim()
+        return !s || s === "<cell>" || /^(?:\(::)?(?:var")?#\d+(?:#\d+)?(?:"|\))?\)?$/.test(s) || /^_snap_(?:probe|cell|init)_\d*$/.test(s)
+    }
+
+    const KIND_TITLE = {
+        unsupported_method: "Unsupported method call",
+        unsupported_intrinsic: "Unsupported intrinsic",
+        unsupported_type: "Unsupported type",
+        value_stub: "Unsupported value operation",
+        ir_node: "Unsupported IR construct",
+        validation: "WebAssembly validation failure",
+        runtime: "Browser runtime error",
+        outside_subset: "Outside Julia's static trim subset",
+        rejectionerror: "WasmTarget subset rejection",
+        unresolved_call: "Dynamic dispatch (unresolved call)",
+        unresolved_invoke: "Dynamic method invocation",
+        unresolved_builtin_call: "Unresolved built-in call",
+        unresolved_function_call: "Unresolved function call",
+        unresolved_call_argument: "Abstractly typed call argument",
+        runtime_ccall: "Runtime C call (ccall)",
+        unported: "Unported compiler construct",
+        unquarantined: "Unimplemented compiler construct",
+        programerror: "Module export or configuration error",
+        invalidmodule: "Invalid WebAssembly module",
+        internal: "Internal compiler error",
+    }
+
+    const format_origin_label = (d, cell_id) => {
+        if (d?.origin_label) return d.origin_label
+        if (d?.cell) {
+            const prefix = d.cell === cell_id ? "Local" : "Other"
+            return d.line ? `${prefix}: line ${d.line}` : prefix
+        }
+        return d?.loc ? clean_diag_text(d.loc) : null
+    }
+
+    // scroll-to + flash the offending cell (lean export mount or classic Pluto DOM)
+    const jump_to_cell = (id) => {
+        const el = find_mount(id)
+                || find_pluto_cell(id)
+        if (!el) return
+        el.scrollIntoView({ behavior: "smooth", block: "center" })
+        el.animate([{ outline: "3px solid var(--color-warning,#f59e0b)", outlineOffset: "4px" },
+                    { outline: "3px solid transparent", outlineOffset: "4px" }],
+                   { duration: 1800, easing: "ease-out" })
+    }
+
+    const annotate_code_with_line = (code, active_line) => {
+        if (!code) return ""
+        const rows = String(code).replace(/\r\n/g, "\n").split("\n")
+        return rows.map((txt, idx) => {
+            const ln = idx + 1
+            const marker = active_line && ln === active_line ? ">>>" : "   "
+            return `${marker} ${String(ln).padStart(3, " ")} | ${txt}`
+        }).join("\n")
+    }
+
+    // Copy-pasteable AI/bug-report context block modeled on Pluto's Ask AI payload
+    const ai_context = (cell, group) => {
+        const d = cell.diag ?? {}
+        const bonds = (group.bonds ?? []).map((b, i) =>
+            `@bind ${b}${group.arg_types?.[i] ? "::" + group.arg_types[i] : ""}`).join(" · ")
+        const fn = is_anon_func_name(d.func) ? null : clean_diag_text(d.func)
+        const origin = format_origin_label(d, cell.id)
+        const is_other = Boolean(d.cell && d.cell !== cell.id)
+        const lines = [
+            "<snapshot-wasm-failure-context>",
+            "This is from a Pluto.jl notebook exported with Snapshot.jl. A reactive cell",
+            "that depends on @bind inputs failed to compile to WebAssembly via WasmTarget.jl,",
+            "so it remains static in this export.",
+            "",
+            `Bound inputs: ${bonds || "(unknown)"}`,
+            `Root cause: ${KIND_TITLE[d.kind] ?? d.kind ?? "unknown"}` +
+                (fn ? ` in \`${fn}\`` : " in this cell") +
+                (origin ? ` (${origin})` : ""),
+        ]
+        if (d.construct) {
+            lines.push(`Compiler statement: ${clean_diag_text(d.construct)}`)
+        }
+        if (d.hint) {
+            lines.push(`Suggested fix direction: ${d.hint}`)
+        }
+        lines.push("")
+
+        const chain = Array.isArray(d.call_chain) && d.call_chain.length
+            ? d.call_chain
+            : (Array.isArray(d.stack) ? d.stack : [])
+        if (chain.length) {
+            lines.push("Call chain (origin first):")
+            chain.forEach((fr, idx) => {
+                const fname = is_anon_func_name(fr.func) ? "this cell" : clean_diag_text(fr.sig || fr.func)
+                const loc = fr.cell_label || fr.loc || "unknown"
+                lines.push(`  [${idx + 1}] ${fname} @ ${loc}`)
+            })
+            lines.push("")
+        }
+
+        if (Array.isArray(d.provenance) && d.provenance.length) {
+            lines.push("Type provenance:")
+            for (const p of d.provenance) lines.push(`  - ${clean_diag_text(p)}`)
+            lines.push("")
+        }
+
+        if (cell.offending_code) {
+            lines.push(
+                `Originating helper cell (${origin || "Other cell"}):`,
+                "```julia",
+                annotate_code_with_line(cell.offending_code, cell.offending_line ?? d.line),
+                "```",
+                "",
+            )
+        }
+        if (cell.code) {
+            lines.push(
+                is_other ? "Affected reactive cell:" : `Affected cell (${origin || "Local"}):`,
+                "```julia",
+                is_other ? cell.code : annotate_code_with_line(cell.code, cell.offending_line ?? d.line),
+                "```",
+                "",
+            )
+        }
+        if (d.ledger && d.ledger.length > 1) {
+            lines.push("Full compiler ledger:")
+            for (const l of d.ledger) {
+                const lfn = is_anon_func_name(l.func) ? "<cell>" : clean_diag_text(l.func)
+                const casc = l.cascading ? " (cascading)" : ""
+                lines.push(`  [#${l.index ?? "?"}${casc}] [${l.kind}] in \`${lfn}\`${l.loc ? " at " + clean_diag_text(l.loc) : ""}: ${clean_diag_text(l.construct)}`)
+                if (Array.isArray(l.provenance)) {
+                    for (const p of l.provenance) lines.push(`      provenance: ${clean_diag_text(p)}`)
+                }
+            }
+            lines.push("")
+        }
+        if (!d.construct) lines.push("Raw failure reasons:", ...(cell.reasons ?? []), "")
+        lines.push(
+            "WasmTarget compiles Julia's static trim subset (juliac --trim=safe) to WasmGC.",
+            "When suggesting fixes: keep each cell as its own code block, preserve global",
+            "variable names, and make the flagged helper or cell concretely type-stable",
+            "(avoid Any[] containers, keep variable types concrete across branches/loops).",
+            "</snapshot-wasm-failure-context>")
+        return lines.join("\n")
+    }
+
+    const warning_node = (cell, group) => {
+        ensure_card_css()
+        const wrap = document.createElement("div")
+        wrap.className = "markdown " + WARN_CLASS
+        const card = document.createElement("div")
+        card.className = "snap-card"
+
+        const d = cell?.diag
+        const fn = d && !is_anon_func_name(d.func) ? clean_diag_text(d.func) : null
+        const origin = format_origin_label(d, cell?.id)
+        const is_other = Boolean(d?.cell && d.cell !== cell?.id)
+
+        // Header bar: status title + Pluto-style origin pill ("grab_bag_total · Other: line 5")
+        const head = document.createElement("div")
+        head.className = "snap-card-head"
+        const title = document.createElement("p")
+        title.className = "snap-card-title"
+        title.textContent = "⚡ Not interactive in this export"
+        head.append(title)
+
+        if (origin) {
+            const badge = document.createElement(is_other ? "button" : "span")
+            if (is_other) badge.type = "button"
+            badge.className = "snap-origin-badge" + (is_other ? " is-link" : "")
+            badge.textContent = fn ? `${fn} · ${origin}` : origin
+            if (is_other) {
+                badge.title = "Jump to the originating cell"
+                badge.onclick = () => jump_to_cell(d.cell)
+            }
+            head.append(badge)
+        }
+        card.append(head)
+
+        // Bound inputs as chips
+        if (group?.bonds?.length) {
+            const p = document.createElement("p")
+            p.className = "snap-meta"
+            p.append("Bound inputs: ")
+            group.bonds.forEach((b, i) => {
+                const chip = document.createElement("span")
+                chip.className = "snap-chip"
+                chip.textContent = "@bind " + b + (group.arg_types?.[i] ? "::" + group.arg_types[i] : "")
+                p.append(chip)
+            })
+            card.append(p)
+        }
+
+        if (d && d.construct) {
+            // 1. Human-readable root cause headline (never leaks anonymous `#2`)
+            const headline = document.createElement("p")
+            headline.className = "snap-headline"
+            const kindTitle = KIND_TITLE[d.kind] ?? d.kind ?? "Compilation rejected"
+            headline.append(kindTitle)
+            if (fn) {
+                headline.append(" in ")
+                const codeEl = document.createElement("code")
+                codeEl.textContent = fn
+                headline.append(codeEl)
+            } else {
+                headline.append(" in this cell")
+            }
+            card.append(headline)
+
+            // 2. Exact compiler statement
+            const why = document.createElement("div")
+            why.className = "snap-why"
+            why.textContent = clean_diag_text(d.construct)
+            card.append(why)
+
+            // 3. Pluto-style inline LinePreview of the originating cell (`±2` lines)
+            const ctx_lines = Array.isArray(cell?.context_lines) ? cell.context_lines : []
+            if (ctx_lines.length > 0) {
+                const preview = document.createElement("div")
+                preview.className = "snap-preview" + (is_other ? " is-clickable" : "")
+                if (is_other) {
+                    preview.title = "Click to jump to this cell"
+                    preview.onclick = () => jump_to_cell(d.cell)
+                }
+                const bar = document.createElement("div")
+                bar.className = "snap-preview-bar"
+                const locSpan = document.createElement("span")
+                locSpan.textContent = is_other
+                    ? `Originating cell (${origin || "Other cell"})`
+                    : `In this cell (${origin || "Local"})`
+                bar.append(locSpan)
+                if (is_other) {
+                    const jumpSpan = document.createElement("span")
+                    jumpSpan.className = "snap-preview-jump"
+                    jumpSpan.textContent = "Jump to cell →"
+                    bar.append(jumpSpan)
+                }
+                preview.append(bar)
+
+                const linesBox = document.createElement("div")
+                linesBox.className = "snap-preview-lines"
+                for (const row of ctx_lines) {
+                    const r = document.createElement("div")
+                    r.className = "snap-preview-row" + (row.active ? " is-active" : "")
+                    const ln = document.createElement("span")
+                    ln.className = "snap-preview-ln"
+                    ln.textContent = String(row.line ?? "")
+                    const txt = document.createElement("span")
+                    txt.textContent = row.text ?? ""
+                    r.append(ln, txt)
+                    linesBox.append(r)
+                }
+                preview.append(linesBox)
+                card.append(preview)
+            } else if (is_other) {
+                const p = document.createElement("p")
+                const a = document.createElement("span")
+                a.className = "snap-loc-link"
+                a.textContent = "The failure originates in another cell. Click to jump there."
+                a.onclick = () => jump_to_cell(d.cell)
+                p.append(a)
+                card.append(p)
+            }
+
+            // 4. Clean Pluto-style call chain (user frames prioritized; Base/stdlib collapsed)
+            const chain = Array.isArray(d.call_chain) ? d.call_chain : []
+            if (chain.length > 0) {
+                const userFrames = chain.filter((fr) => fr.is_user_cell || !fr.is_stdlib)
+                const shown = userFrames.length > 0 ? userFrames : chain.slice(0, 3)
+                const hiddenStdlib = chain.length - shown.length
+
+                const lbl = document.createElement("div")
+                lbl.className = "snap-section-label"
+                lbl.textContent = "Call stack"
+                card.append(lbl)
+
+                const ul = document.createElement("ul")
+                ul.className = "snap-stack"
+                shown.forEach((fr, idx) => {
+                    const li = document.createElement("li")
+                    const num = document.createElement("span")
+                    num.className = "snap-stack-idx"
+                    num.textContent = `[${idx + 1}]`
+                    const fnEl = document.createElement("span")
+                    fnEl.className = "snap-stack-fn"
+                    fnEl.textContent = is_anon_func_name(fr.func)
+                        ? "this cell"
+                        : clean_diag_text(fr.sig || fr.func)
+                    li.append(num, fnEl)
+
+                    const flabel = fr.cell_label || (fr.loc ? clean_diag_text(fr.loc) : null)
+                    if (flabel) {
+                        const frOther = Boolean(fr.cell && fr.cell !== cell?.id)
+                        const locEl = document.createElement("span")
+                        locEl.className = "snap-stack-loc" + (frOther ? " is-link" : "")
+                        locEl.textContent = `@ ${flabel}`
+                        if (frOther) {
+                            locEl.title = "Jump to this cell"
+                            locEl.onclick = () => jump_to_cell(fr.cell)
+                        }
+                        li.append(locEl)
+                    }
+                    ul.append(li)
+                })
+                if (hiddenStdlib > 0) {
+                    const li = document.createElement("li")
+                    li.style.opacity = "0.65"
+                    li.textContent = `+ ${hiddenStdlib} Base/stdlib frame${hiddenStdlib === 1 ? "" : "s"} (see compiler details)`
+                    ul.append(li)
+                }
+                card.append(ul)
+            }
+
+            // 5. Type provenance from TrimVerifier (if present)
+            const prov = Array.isArray(d.provenance) ? d.provenance : []
+            if (prov.length > 0) {
+                const lbl = document.createElement("div")
+                lbl.className = "snap-section-label"
+                lbl.textContent = "Type provenance"
+                card.append(lbl)
+                const ul = document.createElement("ul")
+                ul.className = "snap-prov"
+                for (const item of prov.slice(0, 4)) {
+                    const li = document.createElement("li")
+                    li.textContent = clean_diag_text(item)
+                    ul.append(li)
+                }
+                card.append(ul)
+            }
+
+            // 6. Actionable fix hint
+            if (d.hint) {
+                const hintBox = document.createElement("div")
+                hintBox.className = "snap-hint"
+                const strong = document.createElement("strong")
+                strong.textContent = "How to fix: "
+                hintBox.append(strong, d.hint)
+                card.append(hintBox)
+            }
+        } else {
+            const body = document.createElement("p")
+            body.textContent =
+                "This cell depends on a @bind input, but it could not be compiled " +
+                "to WebAssembly, so it will not update when you move the control."
+            card.append(body)
+        }
+
+        // Actions: Copy AI context + Jump to offending cell
+        const row = document.createElement("div")
+        row.className = "snap-row"
+        const copy = document.createElement("button")
+        copy.type = "button"
+        copy.className = "snap-btn"
+        copy.textContent = "Copy AI context"
+        copy.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(ai_context(cell ?? {}, group ?? {}))
+                copy.textContent = "Copied ✓"
+                setTimeout(() => (copy.textContent = "Copy AI context"), 1600)
+            } catch { copy.textContent = "Copy failed" }
+        }
+        row.append(copy)
+
+        if (is_other) {
+            const jumpBtn = document.createElement("button")
+            jumpBtn.type = "button"
+            jumpBtn.className = "snap-btn"
+            jumpBtn.textContent = fn ? `Jump to ${fn}` : "Jump to offending cell"
+            jumpBtn.onclick = () => jump_to_cell(d.cell)
+            row.append(jumpBtn)
+        }
+        card.append(row)
+
+        const reasons = cell?.reasons ?? []
+        const ledger = d?.ledger ?? []
+        if (reasons.length > 0 || ledger.length > 0) {
+            const det = document.createElement("details")
+            const sum = document.createElement("summary")
+            sum.textContent = ledger.length > 1
+                ? `Compiler details (${ledger.length} diagnostics)`
+                : "Compiler details"
+            const pre = document.createElement("pre")
+            pre.textContent = [
+                ...ledger.map((l) => {
+                    const lfn = is_anon_func_name(l.func) ? "<cell>" : clean_diag_text(l.func)
+                    const casc = l.cascading ? " (cascading)" : ""
+                    const hdr = `[#${l.index ?? "?"}${casc}] [${l.kind}] in ${lfn}${l.loc ? " at " + clean_diag_text(l.loc) : ""}: ${clean_diag_text(l.construct)}`
+                    const pLines = Array.isArray(l.provenance) && l.provenance.length
+                        ? "\n" + l.provenance.map((p) => "    " + clean_diag_text(p)).join("\n")
+                        : ""
+                    return hdr + pLines
+                }),
+                ...(ledger.length && reasons.length ? ["", "--- Raw compiler output ---"] : []),
+                ...reasons,
+            ].join("\n")
+            det.append(sum, pre)
+            card.append(det)
+        }
+
+        wrap.append(card)
+        return wrap
+    }
+
+    const decorate = async () => {
+        const m = await load_manifest()
+        if (!m.fallback_warnings) return
+        // Detailed reports are optional production review artifacts. The
+        // manifest carries a privacy-safe bond-only fallback index so static
+        // controls remain honest when report.json is deliberately not shipped.
+        const report = (await load_report()) ?? m.fallback_groups ?? []
+        if (!report.length) return
+        for (const group of report) {
+            // A fully-fallback group has no browser recomputation path. Leaving
+            // its widgets enabled is deceptive: the native Pluto control moves,
+            // but every dependent output stays frozen at export time. Disable
+            // the complete group while keeping partial groups usable for the
+            // cells that did compile.
+            if (group.judgement === "fallback") {
+                ensure_card_css()
+                for (const name of group.bonds ?? []) {
+                    for (const bond of root.querySelectorAll("bond[def]")) {
+                        if (bond.getAttribute("def") !== name) continue
+                        const statusId = `pss-fallback-bond-${group.id ?? "group"}-${name}`
+                        bond.classList.add(DISABLED_BOND_CLASS)
+                        bond.inert = true
+                        bond.setAttribute("aria-disabled", "true")
+                        bond.setAttribute("aria-describedby", statusId)
+                        for (const control of bond.querySelectorAll("input,select,textarea,button")) {
+                            control.disabled = true
+                            control.setAttribute("aria-disabled", "true")
+                            control.setAttribute("aria-describedby", statusId)
+                        }
+                        if (!root.querySelector(`[id="${statusId}"]`)) {
+                            const status = document.createElement("span")
+                            status.id = statusId
+                            status.className = "pss-island-fallback-bond-status"
+                            status.setAttribute("role", "status")
+                            // The bond itself is inert and therefore absent from
+                            // the accessibility tree. This sibling is its complete
+                            // accessible replacement; identify the Julia binding
+                            // without echoing a possibly-sensitive input value.
+                            const configured = group.fallback_kind === "configured"
+                            const statusText = configured
+                                ? `@bind ${name} — static in this published export (configured by the publisher)`
+                                : `@bind ${name} — static in this export`
+                            status.setAttribute("aria-label", statusText)
+                            status.textContent = statusText
+                            bond.after(status)
+                        }
+                    }
+                }
+            }
+            for (const cell of group.cells ?? []) {
+                if (cell.ok) continue
+                // lean export mount (#out-<id>) first, classic Pluto DOM as fallback —
+                // without this the compile-time fallback warning never showed in the
+                // lean therapy export (the duo / combine()-widget cell looked plain).
+                const host = find_mount(cell.id)
+                          || find_pluto_cell_output(cell.id)
+                if (!host || host.querySelector(`.${WARN_CLASS}`)) continue
+                host.prepend(warning_node(cell, group))
+            }
+        }
+    }
+
+    let report_promise = null
+    const load_report = () => {
+        if (!report_promise) {
+            report_promise = (embedded_assets
+                ? Promise.resolve(embedded_assets.files?.["report.json"] !== undefined
+                    ? embedded_json("report.json") : null)
+                : orig_fetch(new URL("report.json", assets_base))
+                    .then((r) => {
+                        if (r.status === 404) return null
+                        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+                        return r.json()
+                    }))
+                .catch(() => {
+                    report_promise = null
+                    return null
+                })
+        }
+        return report_promise
+    }
+
+    // decorate once the editor has rendered cells, and keep decorations alive
+    // across re-renders (idempotent — settles after one observer round-trip)
+    let decorate_scheduled = null
+    const schedule_decorate = () => {
+        clearTimeout(decorate_scheduled)
+        decorate_scheduled = setTimeout(() => decorate().catch(() => {}), 400)
+    }
+    const decorate_observer = new MutationObserver(schedule_decorate)
+    decorate_observer.observe(root === document ? document.documentElement : root, { childList: true, subtree: true })
+    schedule_decorate()
+
+    runtime.dispose = () => {
+        if (runtime.disposed) return
+        runtime.disposed = true
+        decorate_observer.disconnect()
+        lazy_observer?.disconnect()
+        lazy_observer = null
+        clearTimeout(decorate_scheduled)
+        if (lean_raf_id !== null) {
+            cancelAnimationFrame(lean_raf_id)
+            lean_raf_id = null
+        }
+        uninstall_fetch?.()
+        uninstall_fetch = null
+        if (root !== document && root.__pi_renderAll === render_all) delete root.__pi_renderAll
+        if (window.__pi_renderAll === render_all) delete window.__pi_renderAll
+        lean_waiters.splice(0).forEach((w) => w.resolve())
+        if (runtimes.get(root) === runtime) runtimes.delete(root)
+        if (window.__snapshotIslandRuntime === runtime) delete window.__snapshotIslandRuntime
+    }
+    window.addEventListener("therapy:router:before-swap", runtime.dispose, { once: true })
+
+    console.log(needs_fetch_hook
+        ? "🏝️ wasm islands shim installed (fetch interception active)"
+        : "🏝️ wasm islands shim installed (lean runtime active)")
+})()
+</script>
+<script data-therapy-rerun>
+(function () {
+  const root = (document.currentScript && document.currentScript.closest(".snap-notebook")) || document;
+  const lifecycle = new AbortController();
+  let waitTimer = null;
+  window.addEventListener("therapy:router:before-swap", function () {
+    lifecycle.abort();
+    if (waitTimer !== null) clearTimeout(waitTimer);
+  }, { once: true, signal: lifecycle.signal });
+  function findHolder(b) {
+    let el = b.firstElementChild;
+    while (el && (el.tagName === "STYLE" || el.tagName === "SCRIPT" || el.tagName === "LINK")) {
+      el = el.nextElementSibling;
+    }
+    return el;
+  }
+  function collectBonds() {
+    const vals = {};
+    root.querySelectorAll("bond[def]").forEach(function (b) {
+      const inputs = Array.from(b.querySelectorAll("input,select,textarea"));
+      const valueInputs = inputs.filter(function (inp) {
+        return inp.type !== "submit" && inp.type !== "reset";
+      });
+      const holder = findHolder(b);
+      if (!inputs.length) {
+        if (holder && holder.value !== undefined) vals[b.getAttribute("def")] = ArrayBuffer.isView(holder.value) ? Array.from(holder.value) : holder.value;
+        return;
+      }
+      function inputValue(inp) {
+        const t = inp.type;
+        // Match the shim's value_tree contract per input type: numbers as Number,
+        // empty/NaN numeric fields as undefined (deferring to group initial),
+        // checkbox as Boolean, and date/time inputs as {__pluto_date_ms: epochMs}.
+        if (t === "range" || t === "number") {
+          if (inp.value === "") return undefined;
+          const n = Number(inp.value);
+          return Number.isNaN(n) ? undefined : n;
+        }
+        else if (t === "button") {
+          const bh = findHolder(b);
+          return bh && bh.value !== undefined ? bh.value : 0;
+        }
+        else if (t === "checkbox") return inp.checked;
+        else if (t === "date" || t === "datetime-local" || t === "month" || t === "week" || t === "time")
+          return Number.isNaN(inp.valueAsNumber) ? undefined : { __pluto_date_ms: inp.valueAsNumber };
+        else if (inp instanceof HTMLSelectElement && inp.multiple)
+          return Array.from(inp.selectedOptions, function (o) { return o.value; });
+        return inp.value;
+      }
+      function collapseRadios(list) {
+        const fields = [];
+        const radioByName = new Map();
+        for (let i = 0; i < list.length; i++) {
+          const inp = list[i];
+          if (inp.type === "radio") {
+            const gname = inp.name || "__anon_radio";
+            let grp = radioByName.get(gname);
+            if (!grp) {
+              grp = { isRadioGroup: true, inputs: [] };
+              radioByName.set(gname, grp);
+              fields.push(grp);
+            }
+            grp.inputs.push(inp);
+          } else {
+            fields.push({ isRadioGroup: false, input: inp });
+          }
+        }
+        return fields;
+      }
+      function fieldValue(f) {
+        if (f.isRadioGroup) {
+          const checked = f.inputs.find(function (inp) { return inp.checked; });
+          return checked ? checked.value : f.inputs[0].value;
+        }
+        return inputValue(f.input);
+      }
+      const holderIsInput = holder && holder.matches("input,select,textarea,button");
+      const holderVal = holder && !holderIsInput && holder.value !== undefined
+        ? (ArrayBuffer.isView(holder.value) ? Array.from(holder.value) : holder.value)
+        : undefined;
+      if (holderVal !== undefined) {
+        vals[b.getAttribute("def")] = holderVal;
+      } else {
+        const fields = collapseRadios(valueInputs);
+        vals[b.getAttribute("def")] = fields.length === 1 ? fieldValue(fields[0]) : fields.map(fieldValue);
+      }
+    });
+    return vals;
+  }
+  function activeRenderAll() {
+    return (root !== document && root.__pi_renderAll) || window.__pi_renderAll;
+  }
+  async function rerender(dirtyBond) {
+    if (lifecycle.signal.aborted || !root.isConnected) return;
+    var fn = activeRenderAll();
+    if (fn) { try { await fn(collectBonds(), dirtyBond || null); } catch (e) { console.warn(e); } }
+  }
+  let pendingBond = null;
+  let microtaskQueued = false;
+  function scheduleRerender(bond) {
+    const def = bond ? bond.getAttribute("def") : null;
+    if (def) pendingBond = def;
+    if (microtaskQueued) return;
+    microtaskQueued = true;
+    queueMicrotask(function () {
+      const dirty = pendingBond;
+      pendingBond = null;
+      microtaskQueued = false;
+      rerender(dirty);
+    });
+  }
+  document.addEventListener("input", function (e) {
+    var bond = e.target.closest && e.target.closest("bond[def]");
+    if (bond && root.contains(bond)) scheduleRerender(bond);
+  }, { capture: true, signal: lifecycle.signal });
+  document.addEventListener("change", function (e) {
+    var bond = e.target.closest && e.target.closest("bond[def]");
+    if (bond && root.contains(bond)) scheduleRerender(bond);
+  }, { capture: true, signal: lifecycle.signal });
+  // Pluto's Button dispatches a non-bubbling `input` event on its wrapper and
+  // stops click propagation at the button. Capture the click on <button> or
+  // <input type="button"> and schedule via queueMicrotask after widget handlers run.
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest('bond[def] input[type="button"], bond[def] button');
+    if (btn && btn.type !== "submit" && btn.type !== "reset") {
+      var bond = btn.closest("bond[def]");
+      if (bond && root.contains(bond)) scheduleRerender(bond);
+    }
+  }, { capture: true, signal: lifecycle.signal });
+  (function wait() {
+    if (lifecycle.signal.aborted || !root.isConnected) return;
+    activeRenderAll() ? rerender(null) : (waitTimer = setTimeout(wait, 50));
+  })();
+})();
+</script>
+
+<script data-therapy-rerun>
+(function () {
+  const root = (document.currentScript && document.currentScript.closest(".snap-notebook")) || document;
+  const lifecycle = new AbortController();
+  let waitTimer = null;
+  let observer = null;
+  window.addEventListener("therapy:router:before-swap", function () {
+    lifecycle.abort();
+    if (waitTimer !== null) clearTimeout(waitTimer);
+    if (observer) observer.disconnect();
+  }, { once: true, signal: lifecycle.signal });
+  function render() { root.querySelectorAll(".tex").forEach(function (s) {
+    if (s.dataset.r || s.querySelector('.katex')) { s.dataset.r = '1'; return; }
+    var t = s.textContent.trim();
+    var disp = t.indexOf("$$") === 0;
+    t = t.replace(/^\$\$?/, "").replace(/\$\$?$/, "");
+    try { katex.render(t, s, { displayMode: disp, throwOnError: false }); s.dataset.r = "1"; } catch (e) {}
+  }); }
+  (function wait() {
+    if (lifecycle.signal.aborted || !root.isConnected) return;
+    window.katex ? render() : (waitTimer = setTimeout(wait, 80));
+  })();
+  observer = new MutationObserver(function () { window.katex && render(); });
+  observer.observe(root, { childList: true, subtree: true });
+})();
+</script>
+
+<script data-therapy-rerun>
+(function () {
+  const script = document.currentScript;
+  const root = (script && script.closest(".snap-notebook")) || document;
+  const lifecycle = new AbortController();
+  window.addEventListener("therapy:router:before-swap", function () {
+    lifecycle.abort();
+  }, { once: true, signal: lifecycle.signal });
+  Promise.all([
+    import("https://esm.sh/@plutojl/lezer-julia@1.2.0?deps=@lezer/common@1.5.2,@lezer/highlight@1.2.3"),
+    import("https://esm.sh/@lezer/highlight@1.2.3?deps=@lezer/common@1.5.2"),
+    import("https://esm.sh/@lezer/common@1.5.2")
+  ]).then(function (modules) {
+    if (lifecycle.signal.aborted || !root.isConnected) return;
+    const parser = modules[0].parser;
+    const highlightTree = modules[1].highlightTree;
+    const classHighlighter = modules[1].classHighlighter;
+    const parseMixed = modules[2].parseMixed;
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Pluto's editor uses parseMixed so a Julia tagged/call string can be parsed by
+// the language it contains. Keep that proven AST/range approach here: HTML tags,
+// <script> JavaScript, and <style> CSS are highlighted without ever executing the
+// source. Plain triple strings remain Julia strings.
+    function htmlTag(node, read) {
+  if (node.name !== "NsStringLiteral" && node.name !== "StringLiteral") return "";
+  if (node.name === "NsStringLiteral" && node.firstChild)
+    return read(node.firstChild.from, node.firstChild.to);
+  const args = node.parent;
+  const owner = args && args.name === "Arguments" ? args.parent : null;
+  if (owner && owner.name === "CallExpression" && owner.firstChild)
+    return read(owner.firstChild.from, owner.firstChild.to);
+  if (owner && owner.name === "MacrocallExpression") {
+    const macro = owner.getChild("MacroIdentifier");
+    if (macro) return read(macro.from, macro.to);
+  }
+  return "";
+    }
+    const isHtmlTag = tag => tag === "html" || tag === "@htl" || tag === "HTML" || tag === "Base.HTML";
+    function containsEmbeddedHtml(tree, code) {
+  const cursor = tree.cursor();
+  do {
+    if (isHtmlTag(htmlTag(cursor.node, (from, to) => code.slice(from, to)))) return true;
+  } while (cursor.next());
+  return false;
+    }
+    let mixedParserPromise;
+    function loadMixedParser() {
+  return mixedParserPromise ||= import("https://esm.sh/@codemirror/lang-html@6.4.11?deps=@lezer/common@1.5.2,@lezer/highlight@1.2.3").then(({ htmlLanguage }) =>
+    parser.configure({ wrap: parseMixed((cursor, input) => {
+  const node = cursor.node;
+  const tag = htmlTag(node, (from, to) => input.read(from, to));
+  if (!isHtmlTag(tag)) return null;
+  const firstDelimiter = node.getChild('"'.repeat(3)) || node.getChild('"');
+  const lastDelimiter = node.lastChild;
+  if (!firstDelimiter || !lastDelimiter) return null;
+  const from = firstDelimiter.to, to = Math.min(lastDelimiter.from, input.length);
+  if (from >= to) return null;
+  const overlay = [];
+  let start = from;
+  if (node.firstChild) {
+    const child = node.firstChild.cursor();
+    do {
+      if (start < child.from) overlay.push({ from: start, to: child.from });
+      start = child.to;
+    } while (child.nextSibling());
+  }
+  if (start < to) overlay.push({ from: start, to });
+  return { parser: htmlLanguage.parser, overlay };
+    }) })
+  );
+    }
+    async function hl(code) {
+  const juliaTree = parser.parse(code);
+  const tree = containsEmbeddedHtml(juliaTree, code) ? (await loadMixedParser()).parse(code) : juliaTree;
+  let out = "", pos = 0;
+  highlightTree(tree, classHighlighter, (from, to, cls) => {
+    if (from > pos) out += esc(code.slice(pos, from));
+    out += '<span class="' + cls + '">' + esc(code.slice(from, to)) + '</span>'; pos = to;
+  });
+  out += esc(code.slice(pos)); return out;
+    }
+    root.querySelectorAll("code.pl-jl:not([data-snapshot-highlighted])").forEach(async el => {
+      if (lifecycle.signal.aborted || !el.isConnected) return;
+      try {
+        el.innerHTML = await hl(el.textContent);
+        if (!lifecycle.signal.aborted && el.isConnected) el.dataset.snapshotHighlighted = "1";
+      } catch (e) { if (!lifecycle.signal.aborted) console.warn("pl-hl", e); }
+    });
+  }).catch(function (e) {
+    if (!lifecycle.signal.aborted) console.warn("pl-hl", e);
+  });
+})();
+</script>
+
+<script data-therapy-rerun>
+(function () {
+const root = (document.currentScript && document.currentScript.closest(".snap-notebook")) || document;
+const lifecycle = new AbortController();
+window.addEventListener("therapy:router:before-swap", function () { lifecycle.abort(); },
+  { once: true, signal: lifecycle.signal });
+document.addEventListener("click", function (e) {
+  if (!e.target.closest) return;
+  var pre = e.target.closest("pluto-tree > pluto-tree-prefix");
+  if (pre && root.contains(pre) && pre.parentElement) pre.parentElement.classList.toggle("collapsed");
+}, { signal: lifecycle.signal });
+})();
+</script>
+
+</body>
+</html>
