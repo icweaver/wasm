@@ -42,18 +42,24 @@ const GITHUB_ICON = """<svg width="18" height="18" viewBox="0 0 24 24" fill="cur
 # never covers the cells, and collapses it to its header on narrow ones until clicked.
 const NOTEBOOK_STYLE = """
 <style>
-  .notebook-page { --toc-width: 12.75rem; }
+  .notebook-page {
+    --toc-width: 12.75rem;
+    /* The buttons' top: centred on the tags line (the page's 2.5rem top padding, plus half that
+       1.5rem line, less half the 2.375rem buttons). Where the sidebar stacks above the page, on
+       small screens, that also lines them up with the site title. */
+    --buttons-top: calc(2.5rem + 0.75rem - 1.1875rem);
+  }
   /* Start the notebook right below the tags: no top margin on its first cell, or on that
      cell's first heading (Snapshot spaces cells and headings apart with top margins). */
   .snap-notebook .snap-cells > .pl-cell:first-of-type { margin-top: 0; }
   .snap-notebook .snap-cells > .pl-cell:first-of-type pluto-output > .markdown > :first-child { margin-top: 0; }
   .notebook-page .snap-notebook .snap-toc-layout > .plutoui-toc.toc-embedded.aside {
     position: fixed !important;
-    top: 1rem !important;
+    top: var(--buttons-top) !important;
     right: 1rem !important;
     left: auto !important;
     width: var(--toc-width) !important;
-    max-height: calc(100vh - 2rem);
+    max-height: calc(100vh - var(--buttons-top) - 1rem);
     overflow-y: auto;
     z-index: 40;
     padding: 0.5rem 0.85rem;
@@ -76,7 +82,7 @@ const NOTEBOOK_STYLE = """
   /* The same height and box as the table of contents' header. */
   .notebook-source {
     position: fixed;
-    top: 1rem;
+    top: var(--buttons-top);
     right: 1rem;
     z-index: 40;
     display: grid;
@@ -90,7 +96,18 @@ const NOTEBOOK_STYLE = """
   }
   .notebook-source:hover { color: var(--color-base-content); background: var(--color-base-200); }
   .notebook-page:has(.plutoui-toc.aside) .notebook-source { right: calc(1rem + var(--toc-width) + 0.5rem); }
-  /* Below Tailwind's md breakpoint the sidebar stacks above the page: start it below the buttons. */
-  @media (width < 48rem) { #sidebar { padding-top: calc(1rem + 2.375rem + 1rem); } }
+  /* On phones, shrink the collapsed table of contents to its icon, so both buttons fit beside
+     the site title. Open, it is full size again, over the source button. */
+  @media (width < 30rem) {
+    .notebook-page .snap-notebook .snap-toc-layout > .plutoui-toc.toc-embedded.aside.hide {
+      width: 2.375rem !important;
+      padding: 0.5rem 0;
+    }
+    .notebook-page .snap-notebook .plutoui-toc.toc-embedded.aside.hide header { justify-content: center; }
+    .notebook-page .snap-notebook .plutoui-toc.toc-embedded.aside.hide .toc-title { display: none; }
+    .notebook-page .snap-notebook .plutoui-toc.toc-embedded.aside.hide .toc-toggle::after { inset: -0.5rem 0; }
+    .notebook-page .snap-notebook .snap-toc-layout > .plutoui-toc.toc-embedded.aside:not(.hide) { z-index: 41; }
+    .notebook-page:has(.plutoui-toc.aside) .notebook-source { right: calc(1rem + 2.375rem + 0.5rem); }
+  }
 </style>
 """

@@ -44,7 +44,6 @@ function Layout(content)
     return Div(
         :class => "min-h-screen md:flex",
         Aside(
-            :id => "sidebar",
             :class => "p-4 md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:overflow-y-auto",
             Nav(
                 :class => "flex flex-col gap-6 rounded-2xl bg-[var(--color-base-200)] p-3 pb-6 text-sm",
