@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  actions: write  # lets julia-actions/cache delete its old copies
 
 jobs:
   refresh:
@@ -24,8 +23,8 @@ jobs:
         with:
           version: '1.13'
 
-      # Restores deploy.yml's package cache (same cache-name), then saves it again under a new
-      # key and deletes the old copy, as it does after every run.
+      # Restores deploy.yml's package cache (same cache-name). The action then saves it again
+      # under a new key, as it does after every run; the next deploy restores that copy.
       - uses: julia-actions/cache@v3
         with:
           cache-name: julia-cache;workflow=Deploy site;job=build
