@@ -17,27 +17,36 @@ macro bind(def, element)
 end
 
 # ╔═╡ 58c26f8c-f3ac-11f1-965c-478a1d60f9f9
-using PlutoUI
+using PlutoUI, WasmMakie
+
+# ╔═╡ 2c083e33-e6d3-4a3b-a420-6822537ab385
+md"""
+# A plot
+"""
 
 # ╔═╡ 7bc1fe50-2c14-445b-a624-2c726f61cd29
-@bind x Slider(1:10)
+@bind x Slider(1:10; show_value = true)
 
-# ╔═╡ f353af6f-9025-4b04-91a0-fec2fe4058e3
-@bind y Slider(5:9)
+# ╔═╡ cbd3700e-b509-44a6-ba03-16ce8b09553c
+lines(cumsum(1:x); axis = (; limits = (1, 11, 0, 60)))
 
-# ╔═╡ 721528f4-3ca4-471e-a586-49b5762b17d3
-x
+# ╔═╡ 2c862ee8-7a1d-4e88-8862-43d4ef3c8d33
+md"""
+# Packages 📦
+"""
 
-# ╔═╡ 5dcd9da3-e136-4d6d-9557-c470f3df8e95
-fill("whoa", y)
+# ╔═╡ 23878d33-275c-4c4b-955a-42b31c871077
+TableOfContents()
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
 [deps]
 PlutoUI = "7f904dfe-b85e-4ff6-b463-dae2292396a8"
+WasmMakie = "782397d3-b2e0-4093-86f4-3070b4a5c6bd"
 
 [compat]
 PlutoUI = "~0.7.84"
+WasmMakie = "~0.3.3"
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000002
@@ -46,7 +55,7 @@ PLUTO_MANIFEST_TOML_CONTENTS = """
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "e51d132baf14266a6b753ddff736468827128fb0"
+project_hash = "b85486ad059a757e35b4434dc23512cc246c640e"
 
 [[deps.AbstractPlutoDingetjes]]
 git-tree-sha1 = "e71ee7b4aa06b045259a7d6101e1cb45ad140bce"
@@ -65,6 +74,13 @@ version = "1.11.0"
 [[deps.Base64]]
 uuid = "2a0f44e3-6c83-55bd-87e4-b1978d98bd5f"
 version = "1.11.0"
+
+[[deps.Binaryen_jll]]
+deps = ["Artifacts", "JLLWrappers", "Libdl"]
+git-tree-sha1 = "e249aa8bb57ada48a924e5bb02d141369c691a58"
+registries = "General"
+uuid = "a54ac8ab-712d-5a0e-8e11-9296c0d3c20e"
+version = "0.130.0+0"
 
 [[deps.ColorTypes]]
 deps = ["FixedPointNumbers", "Random"]
@@ -128,6 +144,13 @@ version = "1.0.0"
 deps = ["Markdown"]
 uuid = "b77e0a4c-d291-57a0-90e8-8db25a27a240"
 version = "1.11.0"
+
+[[deps.JLLWrappers]]
+deps = ["Artifacts", "Preferences"]
+git-tree-sha1 = "7204148362dafe5fe6a273f855b8ccbe4df8173e"
+registries = "General"
+uuid = "692b3bcd-3c85-4b1f-b108-f13ce0eb3210"
+version = "1.8.0"
 
 [[deps.JuliaSyntaxHighlighting]]
 deps = ["StyledStrings"]
@@ -198,6 +221,13 @@ registries = "General"
 uuid = "7f904dfe-b85e-4ff6-b463-dae2292396a8"
 version = "0.7.84"
 
+[[deps.Preferences]]
+deps = ["TOML"]
+git-tree-sha1 = "aef1987d90dcc2e2cbd919ad10b2d25bcce4f418"
+registries = "General"
+uuid = "21216c6a-2e73-6563-6e65-726566657250"
+version = "1.6.1"
+
 [[deps.Printf]]
 deps = ["Unicode"]
 uuid = "de0858da-6303-5e67-8744-51eddeeeb8d7"
@@ -239,6 +269,11 @@ version = "1.11.5"
 uuid = "f489334b-da3d-4c2e-b8f0-e476e12c162b"
 version = "1.11.0"
 
+[[deps.TOML]]
+deps = ["Dates"]
+uuid = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+version = "1.0.3"
+
 [[deps.Test]]
 deps = ["InteractiveUtils", "Logging", "Random", "Serialization"]
 uuid = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
@@ -266,6 +301,59 @@ version = "1.11.0"
 uuid = "4ec0a83e-493e-50e2-b9ac-8f72acf5a8f5"
 version = "1.11.0"
 
+[[deps.WasmMakie]]
+deps = ["Base64", "WasmTarget"]
+git-tree-sha1 = "cca2596df86ca8cdaf11484097d7e401ad666628"
+registries = "General"
+uuid = "782397d3-b2e0-4093-86f4-3070b4a5c6bd"
+version = "0.3.3"
+
+    [deps.WasmMakie.extensions]
+    WasmMakiePlutoExt = "AbstractPlutoDingetjes"
+    WasmMakieTherapyExt = "Therapy"
+
+    [deps.WasmMakie.weakdeps]
+    AbstractPlutoDingetjes = "6e696c72-6542-2067-7265-42206c756150"
+    Therapy = "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+
+[[deps.WasmTarget]]
+deps = ["Binaryen_jll", "LinearAlgebra", "Random"]
+git-tree-sha1 = "02e838954a992b42d99c6a20833864daf3fda842"
+registries = "General"
+uuid = "9f3a1415-1112-405b-ae89-c61daf9872bd"
+version = "0.8.1"
+
+    [deps.WasmTarget.extensions]
+    WasmTargetDiffEqBaseExt = "DiffEqBase"
+    WasmTargetFFTLExt = "FFTL"
+    WasmTargetFFTWFFTLExt = ["AbstractFFTs", "FFTW", "FFTL"]
+    WasmTargetImageFilteringExt = "ImageFiltering"
+    WasmTargetImageQualityIndexesExt = "ImageQualityIndexes"
+    WasmTargetLazyModulesExt = "LazyModules"
+    WasmTargetLinearSolveExt = "LinearSolve"
+    WasmTargetLoggingExt = "Logging"
+    WasmTargetPrintfExt = "Printf"
+    WasmTargetSciMLBaseExt = "SciMLBase"
+    WasmTargetSparseArraysExt = "SparseArrays"
+    WasmTargetStatisticsExt = "Statistics"
+    WasmTargetTOMLExt = "TOML"
+
+    [deps.WasmTarget.weakdeps]
+    AbstractFFTs = "621f4979-c628-5d54-868e-fcf4e3e8185c"
+    DiffEqBase = "2b5f629d-d688-5b77-993f-72d75c75574e"
+    FFTL = "b53ef638-a7f0-46a4-97a9-16ee08a896af"
+    FFTW = "7a1cc6ca-52ef-59f5-83cd-3a7055c09341"
+    ImageFiltering = "6a3955dd-da59-5b1f-98d4-e7296123deb5"
+    ImageQualityIndexes = "2996bd0c-7a13-11e9-2da2-2f5ce47296a9"
+    LazyModules = "8cdb02fc-e678-4876-92c5-9defec4f444e"
+    LinearSolve = "7ed4a6bd-45f5-4d41-b270-4a48e9bafcae"
+    Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
+    Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+    SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
+    SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+    Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
+    TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+
 [[deps.Zlib_jll]]
 deps = ["Libdl"]
 uuid = "83775a58-1f1d-513f-b197-d71354ab007a"
@@ -292,10 +380,11 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 """
 
 # ╔═╡ Cell order:
+# ╟─2c083e33-e6d3-4a3b-a420-6822537ab385
+# ╟─7bc1fe50-2c14-445b-a624-2c726f61cd29
+# ╠═cbd3700e-b509-44a6-ba03-16ce8b09553c
+# ╟─2c862ee8-7a1d-4e88-8862-43d4ef3c8d33
+# ╠═23878d33-275c-4c4b-955a-42b31c871077
 # ╠═58c26f8c-f3ac-11f1-965c-478a1d60f9f9
-# ╠═7bc1fe50-2c14-445b-a624-2c726f61cd29
-# ╠═f353af6f-9025-4b04-91a0-fec2fe4058e3
-# ╠═721528f4-3ca4-471e-a586-49b5762b17d3
-# ╠═5dcd9da3-e136-4d6d-9557-c470f3df8e95
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
