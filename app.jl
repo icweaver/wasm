@@ -1,6 +1,6 @@
-# Therapy.jl site with one page per notebook exported to notebooks-static/.
+# Therapy.jl site with one page per notebook exported to tutorials-static/.
 #
-#   julia --project=. export_notebooks.jl         # 1. export notebooks/ (re-run after changes)
+#   julia --project=. export_notebooks.jl         # 1. export tutorials/ (re-run after changes)
 #   julia --project=. app.jl dev                  # 2. dev server on http://127.0.0.1:8080
 #   julia --project=. app.jl build                # or: static site in dist/
 #   julia --project=. app.jl preview --port 4175  #     and serve dist/ locally
@@ -53,34 +53,34 @@ const THEME_HEAD = "<style>\n" * SNAPSHOT_THEMES_CSS * "\n</style>\n" * """
 </script>
 """
 
-const NOTEBOOKS_STATIC = joinpath(@__DIR__, "notebooks-static")
+const TUTORIALS_STATIC = joinpath(@__DIR__, "tutorials-static")
 
 app = App(
     routes_dir = "src/routes",
     components_dir = "src/components",
     layout = :Layout,
-    title = "WASM notebooks",
+    title = "WASM learn.JuliaAstro",
     base_path = ENV["THERAPY_BASE"],
     head_extra = NOTEBOOK_HEAD * THEME_HEAD,
 )
 
-# Serve the exported fragments + .islands/ wasm at /notebooks-static
+# Serve the exported fragments + .islands/ wasm at /tutorials-static
 # (copied into dist/ on build).
-staticfiles(app, NOTEBOOKS_STATIC, "notebooks-static")
+staticfiles(app, TUTORIALS_STATIC, "tutorials-static")
 
 # Site files such as notebook thumbnails: src/assets/x.png is served at /assets/x.png,
 # the path notebook frontmatter `image` fields use.
 staticfiles(app, joinpath(@__DIR__, "src", "assets"), "assets")
 
 # Load src/routes and src/components first (Therapy only scans src/routes while
-# app.routes is empty), then add a /notebooks/<slug> page per exported notebook
+# app.routes is empty), then add a /tutorials/<slug> page per exported notebook
 # (`notebooks()` in Site.jl, which skips failed exports).
 Therapy.load_app!(app)
 site = Therapy.app_module(app)
 for nb in Base.invokelatest(site.notebooks)
     slug = nb["slug"]
-    push!(app.routes, "/notebooks/$slug" => () -> Base.invokelatest(site.NotebookPage, slug))
-    println("  Notebook route: /notebooks/$slug")
+    push!(app.routes, "/tutorials/$slug" => () -> Base.invokelatest(site.NotebookPage, slug))
+    println("  Notebook route: /tutorials/$slug")
 end
 
 Therapy.run(app)

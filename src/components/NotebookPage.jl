@@ -1,7 +1,7 @@
 # One notebook's page: its tags, each linking to the gallery filtered to that tag, then the
 # exported notebook itself (with a link icon on each section heading), and a button linking to
 # its source on GitHub (where hidden cells' code can be read too). app.jl registers a
-# /notebooks/<slug> route per notebook.
+# /tutorials/<slug> route per notebook.
 function NotebookPage(slug::AbstractString)
     nbs = notebooks()
     i = findfirst(nb -> nb["slug"] == slug, nbs)
@@ -15,7 +15,7 @@ function NotebookPage(slug::AbstractString)
             [A(:href => tag_href([tag]), :class => "rounded-full bg-[var(--color-base-200)] px-3 py-0.5 hover:bg-[var(--color-base-300)]", tag)
              for tag in tags]...,
         ),
-        SnapshotNotebook(joinpath(NOTEBOOKS_STATIC, "$slug.fragment.html"); assets_base = site_href("/notebooks-static")),
+        SnapshotNotebook(joinpath(TUTORIALS_STATIC, "$slug.fragment.html"); assets_base = site_href("/tutorials-static")),
         RawHtml(HEADING_LINKS_SCRIPT),
         A(
             :class => "notebook-source",

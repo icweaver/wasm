@@ -1,17 +1,17 @@
 import URIs
 
-const SITE_TITLE = "WASM notebooks"
+const SITE_TITLE = "WASM learn.JuliaAstro"
 
-# Notebook sources on GitHub, for the ".jl source" link on each notebook page
-# (notebooks/<slug>.jl is the source of /notebooks/<slug>/).
-const SOURCE_URL = "https://github.com/icweaver/wasm/blob/main"
-notebook_source_href(slug) = "$SOURCE_URL/notebooks/$(URIs.escapeuri(slug)).jl"
+# Notebook sources on GitHub, for the GitHub button on each notebook page
+# (tutorials/<slug>.jl is the source of /tutorials/<slug>/).
+const SOURCE_URL = "https://github.com/icweaver/wasm-learn-JuliaAstro/blob/main"
+notebook_source_href(slug) = "$SOURCE_URL/tutorials/$(URIs.escapeuri(slug)).jl"
 
 # Exported notebooks, A–Z by title, from the index.json that export_notebooks.jl writes
 # (each entry carries the notebook's frontmatter: title, description, tags, image).
-const NOTEBOOKS_STATIC = joinpath(@__DIR__, "..", "..", "notebooks-static")
+const TUTORIALS_STATIC = joinpath(@__DIR__, "..", "..", "tutorials-static")
 function notebooks()
-    nbs = filter(nb -> get(nb, "status", "") != "failed", load_snapshot_notebooks(NOTEBOOKS_STATIC))
+    nbs = filter(nb -> get(nb, "status", "") != "failed", load_snapshot_notebooks(TUTORIALS_STATIC))
     return sort!(nbs; by = nb -> lowercase(nb["title"]))
 end
 notebook_tags(nb) = String[tag for tag in get(nb, "tags", [])]

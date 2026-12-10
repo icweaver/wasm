@@ -23,7 +23,7 @@ const SNIPPET_CLASS = "snippet absolute inset-x-0 bottom-0 m-2 rounded-lg px-2 p
 function GalleryCard(nb)
     image = get(nb, "image", nothing)
     return A(
-        :href => site_href("/notebooks/$(nb["slug"])/"),
+        :href => site_href("/tutorials/$(nb["slug"])/"),
         :title => get(nb, "description", ""),
         Symbol("data-slug") => nb["slug"],
         Symbol("data-tags") => join(notebook_tags(nb), ","),

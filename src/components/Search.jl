@@ -51,7 +51,7 @@ const FILTER_SCRIPT = raw"""
   var index = null, loading = null, docs = {};
   function ensureIndex() {
     if (!loading) loading = Promise.all([
-      fetch(base + '/notebooks-static/index.json').then(function (r) { return r.json(); }),
+      fetch(base + '/tutorials-static/index.json').then(function (r) { return r.json(); }),
       import(MINISEARCH),
     ]).then(function (loaded) {
       var entries = loaded[0].filter(function (e) { return e.status !== 'failed'; });

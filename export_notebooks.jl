@@ -1,5 +1,5 @@
-# Export every Pluto notebook in notebooks/ to notebooks-static/ and write
-# notebooks-static/index.json, the catalog app.jl builds one page per entry from,
+# Export every Pluto notebook in tutorials/ to tutorials-static/ and write
+# tutorials-static/index.json, the catalog app.jl builds one page per entry from,
 # with each notebook's frontmatter (title, description, tags, image) for the gallery
 # and its text for the search.
 # Unchanged notebooks are restored from .snapshot-cache/ instead of re-exported.
@@ -9,8 +9,8 @@ using Snapshot
 import JSON
 import TOML
 
-const SRC = joinpath(@__DIR__, "notebooks")
-const OUT = joinpath(@__DIR__, "notebooks-static")
+const SRC = joinpath(@__DIR__, "tutorials")
+const OUT = joinpath(@__DIR__, "tutorials-static")
 const CACHE = joinpath(@__DIR__, ".snapshot-cache")
 mkpath(OUT)
 
