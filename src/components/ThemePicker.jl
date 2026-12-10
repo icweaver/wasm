@@ -10,7 +10,9 @@ const THEME_GROUPS = [
                   "nord", "sunset"],
 ]
 
-# Theme <select> (raw HTML because Therapy has no <optgroup> helper).
+# Theme <select> (raw HTML because Therapy has no <optgroup> helper), set to the current theme.
+# The client router replaces the whole layout, this select included, on every navigation, and
+# re-runs only scripts marked data-therapy-rerun, so the script setting it is one.
 function ThemePicker()
     groups = join(
         "<optgroup label=\"$label\">" * join("<option value=\"$t\">$t</option>" for t in themes) * "</optgroup>"
@@ -28,6 +30,6 @@ function ThemePicker()
         </style>
         <select id="site-theme" aria-label="Theme" onchange="setSiteTheme(this.value)"
                 class="w-full rounded border px-2 py-1 text-sm">$groups</select>
-        <script>document.getElementById('site-theme').value = document.documentElement.getAttribute('data-theme');</script>
+        <script data-therapy-rerun>document.getElementById('site-theme').value = document.documentElement.getAttribute('data-theme');</script>
         """)
 end
